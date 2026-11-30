@@ -610,4 +610,97 @@ test.describe('MERIDIAN FILE 04-A Containment, Global Audio, Digital Twin, IGRF-
 
     expect(consoleErrors).toEqual([]);
   });
+
+  test('Section 6A Original Score, Voice Fragments, Independent Layer Mixer, Ducking & Unmount Cleanup', async ({
+    page,
+  }) => {
+    // 1. Original composed score + 3 filtered voice assets serve HTTP 200
+    for (const audioPath of [
+      '/audio/meridian-nocturne-score.ogg',
+      '/audio/transmission-watch-01.ogg',
+      '/audio/transmission-watch-02.ogg',
+      '/audio/transmission-watch-03.ogg',
+    ]) {
+      const aRes = await page.request.get(audioPath);
+      expect(aRes.status(), `Expected 200 for ${audioPath}`).toBe(200);
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const res404 = await page.goto('/missing-section-6a-probe');
+    expect(res404?.status()).toBe(404);
+
+    // Starts muted & disposed; transcripts readable even with SOUND: OFF
+    await expect
+      .poll(async () => page.evaluate(() => window.__meridianAudioState?.()))
+      .toBe('disposed');
+    await expect(page.getByTestId('voice-transcript-box')).toBeVisible();
+    await expect(page.getByTestId('voice-transcript-box')).toContainText('02:17:04 UTC');
+
+    // Scroll to Chapter 5 without enabling voice: voice must NEVER autoplay on load or scroll
+    await page.getByTestId('chapter-5-transmission').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const detailsWhileMuted = await page.evaluate(() => window.__meridianAudioDetails?.());
+    expect(detailsWhileMuted?.activeFragmentId).toBeNull();
+    expect(detailsWhileMuted?.duckingActive).toBe(false);
+
+    // Enable global audio -> enables score + receiver, still zero autoplayed voice
+    await page
+      .getByRole('button', { name: /Enable station sound synthesizer/i })
+      .first()
+      .click();
+    const detailsAfterOn = await page.evaluate(() => window.__meridianAudioDetails?.());
+    expect(detailsAfterOn?.activeFragmentId).toBeNull();
+    expect(detailsAfterOn?.scoreEnabled).toBe(true);
+    expect(detailsAfterOn?.receiverEnabled).toBe(true);
+
+    // Open Mixer & independently mute SCORE without muting RECEIVER
+    await page.getByTestId('audio-mixer-toggle').first().click();
+    await expect(page.getByTestId('audio-mixer-panel')).toBeVisible();
+    await page.getByTestId('mixer-toggle-score').click();
+    const detailsScoreMuted = await page.evaluate(() => window.__meridianAudioDetails?.());
+    expect(detailsScoreMuted?.scoreEnabled).toBe(false);
+    expect(detailsScoreMuted?.scoreGain).toBe(0);
+    expect(detailsScoreMuted?.receiverEnabled).toBe(true);
+    expect(detailsScoreMuted?.receiverGain).toBeGreaterThan(0);
+
+    // Re-enable SCORE, record baseline gains before explicit Voice Play
+    await page.getByTestId('mixer-toggle-score').click();
+    const baseline = await page.evaluate(() => window.__meridianAudioDetails?.());
+    expect(baseline?.scoreGain).toBeGreaterThan(0);
+
+    // Explicit Play Transmission starts voice-01 & triggers smooth Score/Receiver ducking
+    await page.getByTestId('play-transmission-btn').click();
+    await expect(page.getByTestId('voice-ducking-badge')).toBeVisible();
+    const duringVoice = await page.evaluate(() => window.__meridianAudioDetails?.());
+    expect(duringVoice?.duckingActive).toBe(true);
+    expect(duringVoice?.activeFragmentId).toBe('watch-01');
+    expect(duringVoice?.scoreGain ?? 99).toBeLessThan(baseline?.scoreGain ?? 0);
+    expect(duringVoice?.receiverGain ?? 99).toBeLessThan(baseline?.receiverGain ?? 0);
+
+    // Selecting Watch 02 stops current fragment and displays localized Watch 02 transcript
+    await page.getByTestId('voice-fragment-watch-02').click();
+    await expect(page.getByTestId('voice-transcript-box')).toContainText('500 Hz crystal filter');
+
+    // Explicit Play on Watch 02 -> Master Mute stops voice & score immediately
+    await page.getByTestId('play-transmission-btn').click();
+    await page.getByTestId('audio-mixer-panel').getByRole('button', { name: 'MUTE ALL' }).click();
+    await expect.poll(async () => page.evaluate(() => window.__meridianAudioState?.())).toBe('muted');
+    const afterMute = await page.evaluate(() => window.__meridianAudioDetails?.());
+    expect(afterMute?.activeFragmentId).toBeNull();
+    expect(afterMute?.duckingActive).toBe(false);
+    expect(afterMute?.scoreGain).toBe(0);
+    expect(afterMute?.receiverGain).toBe(0);
+
+    // Close mixer & verify Tamil/Hindi transcripts & fallback notice update cleanly
+    await page.getByRole('button', { name: /தமிழ்/i }).click();
+    await expect(page.getByTestId('voice-transcript-box')).toContainText(/தேய்ந்த காடியில்/);
+    await expect(page.getByTestId('voice-transcript-box')).toContainText(/EN-GB/);
+    await page.getByRole('button', { name: /^EN/ }).click();
+
+    // Navigate Home -> audio stays cleanly muted with zero active voice leaks
+    await page.getByRole('link', { name: /RETURN HOME/i }).first().click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(await page.evaluate(() => window.__meridianAudioState?.())).toBe('muted');
+    expect(await page.evaluate(() => window.__meridianAudioDetails?.()?.activeFragmentId)).toBeNull();
+  });
 });

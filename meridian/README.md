@@ -36,7 +36,7 @@ npm run dev       # Development server on http://localhost:3000
 ```bash
 npx tsc --noEmit  # Full TypeScript validation
 npm run lint      # ESLint (0 errors)
-npm test          # 20 unit, physics, DSP/FFT/CRC-16, Haunted decoupling, trilingual parity & FILE 04-A geography tests
+npm test          # 21 unit, physics, DSP/FFT/CRC-16, Haunted decoupling, Section 6A & trilingual parity tests
 npm run build     # Next.js 16 production build
 ```
 

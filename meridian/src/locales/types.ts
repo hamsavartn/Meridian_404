@@ -38,6 +38,25 @@ export interface MeridianDictionary {
     soundHelper: string;
     ariaEnable: string;
     ariaMute: string;
+    mixerBtn: string;
+    mixerOpenLabel: string;
+    mixerCloseLabel: string;
+    mixerTitle: string;
+    mixerScoreLabel: string;
+    mixerReceiverLabel: string;
+    mixerVoiceLabel: string;
+    mixerMasterMuteBtn: string;
+    mixerMasterEnableBtn: string;
+    mixerLayerMuted: string;
+    mixerDuckingActive: string;
+    voiceDeckHeading: string;
+    voiceFallbackNotice: string;
+    voiceFragments: Array<{
+      id: 'watch-01' | 'watch-02' | 'watch-03';
+      label: string;
+      durationLabel: string;
+      transcript: string;
+    }>;
   };
   nav: {
     brandTitle: string;

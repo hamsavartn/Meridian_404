@@ -674,5 +674,33 @@ test('Haunted Addendum: 100% Trilingual parity across EN, தமிழ் & ह�
   assert.match(DICTIONARIES.hi.notFound.haunted.chapters.ch1Title, /[\u0900-\u097F]/);
 });
 
+test('Section 6A Audio & Voice Parity: Mixer labels, fallback notice & 3 transcripts complete across EN, தமிழ் & हिन्दी', () => {
+  for (const loc of ['en', 'ta', 'hi'] as const) {
+    const a = DICTIONARIES[loc].audio;
+    assert.ok(a.mixerBtn.trim().length > 0);
+    assert.ok(a.mixerScoreLabel.trim().length > 0);
+    assert.ok(a.mixerReceiverLabel.trim().length > 0);
+    assert.ok(a.mixerVoiceLabel.trim().length > 0);
+    assert.ok(a.mixerDuckingActive.trim().length > 0);
+    assert.ok(a.voiceDeckHeading.trim().length > 0);
+    assert.ok(a.voiceFallbackNotice.trim().length > 0);
+    assert.equal(a.voiceFragments.length, 3);
+    assert.deepEqual(
+      a.voiceFragments.map((f) => f.id),
+      ['watch-01', 'watch-02', 'watch-03']
+    );
+    for (const frag of a.voiceFragments) {
+      assert.ok(frag.label.trim().length > 0);
+      assert.ok(frag.transcript.trim().length > 20);
+    }
+  }
+
+  assert.match(DICTIONARIES.ta.audio.voiceFragments[0].transcript, /[\u0B80-\u0BFF]/);
+  assert.match(DICTIONARIES.ta.audio.voiceFallbackNotice, /[\u0B80-\u0BFF]/);
+  assert.match(DICTIONARIES.hi.audio.voiceFragments[0].transcript, /[\u0900-\u097F]/);
+  assert.match(DICTIONARIES.hi.audio.voiceFallbackNotice, /[\u0900-\u097F]/);
+});
+
+
 
 

@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useLocale, formatTemplate } from '@/contexts/LocaleContext';
 import { useStationAudio } from '@/contexts/StationAudioContext';
 import { DecryptedText } from '@/components/fx/DecryptedText';
+import type { TransmissionFragmentId } from '@/components/meridian/AudioEngine';
 import type { ReceiverPhase, SignalTelemetry, TransmissionRecord } from '@/types/meridian';
 
 interface LastBroadcastTranscriptProps {
@@ -28,10 +29,21 @@ export function LastBroadcastTranscript({
   onReplay,
 }: LastBroadcastTranscriptProps) {
   const { dict } = useLocale();
-  const { isPlayingTransmission, playTransmissionPreview, stopTransmissionPreview, audioSupported } =
-    useStationAudio();
+  const {
+    isPlayingTransmission,
+    activeFragmentId,
+    duckingActive,
+    playTransmissionPreview,
+    stopTransmissionPreview,
+    audioSupported,
+  } = useStationAudio();
+  const [selectedFragmentId, setSelectedFragmentId] = useState<TransmissionFragmentId>('watch-01');
   const tx = dict.notFound.transmission;
   const h = dict.notFound.haunted;
+  const audioCopy = dict.audio;
+  const fragments = audioCopy.voiceFragments;
+  const activeFrag = fragments.find((f) => f.id === selectedFragmentId) ?? fragments[0];
+  const isPlayingSelected = isPlayingTransmission && activeFragmentId === activeFrag.id;
 
   const isComplete =
     phase === 'TRANSMISSION_COMPLETE' ||
@@ -135,7 +147,89 @@ export function LastBroadcastTranscript({
         <div className="text-xs text-bone-muted">{tx.dossierDisclosure}</div>
       </div>
 
-      {/* Section E: Hidden Sub-Carrier Pattern Discovery */}
+      {/* Section E: Operator Voice Transmissions & Accessible Transcript Deck */}
+      <div
+        data-testid="operator-voice-deck"
+        className="pt-4 border-t border-cabinet-ridge/60 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs uppercase font-bold tracking-wider text-bone-lettering">
+            {audioCopy.voiceDeckHeading}
+          </div>
+          {duckingActive && (
+            <span
+              data-testid="voice-ducking-badge"
+              className="px-2 py-0.5 rounded-[2px] border border-tuning-phosphor/70 bg-[#122616] text-tuning-phosphor text-xs font-bold"
+            >
+              {audioCopy.mixerDuckingActive}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={audioCopy.voiceDeckHeading}>
+          {fragments.map((frag) => {
+            const selected = frag.id === activeFrag.id;
+            return (
+              <button
+                key={frag.id}
+                type="button"
+                data-testid={`voice-fragment-${frag.id}`}
+                onClick={() => {
+                  setSelectedFragmentId(frag.id);
+                  if (isPlayingTransmission) {
+                    stopTransmissionPreview();
+                  }
+                }}
+                aria-pressed={selected}
+                className={`min-h-[38px] px-3 py-1.5 rounded-[2px] border text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-tuning-phosphor ${
+                  selected
+                    ? 'bg-[#1a0d12] border-tuning-phosphor text-tuning-phosphor'
+                    : 'bg-[#0e0609] border-cabinet-ridge text-bone-muted hover:text-bone-lettering'
+                }`}
+              >
+                {frag.label} ({frag.durationLabel})
+              </button>
+            );
+          })}
+
+          {audioSupported && (
+            <button
+              type="button"
+              data-testid="play-transmission-btn"
+              onClick={() => {
+                if (isPlayingSelected) {
+                  stopTransmissionPreview();
+                } else {
+                  playTransmissionPreview(activeFrag.id);
+                }
+              }}
+              aria-pressed={isPlayingSelected}
+              className={`min-h-[44px] px-3.5 py-2 rounded-[2px] border text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-tuning-phosphor ${
+                isPlayingSelected
+                  ? 'bg-[#2a1216] border-recording-ink text-recording-ink'
+                  : 'bg-[#170b10] border-bone-muted text-bone-lettering hover:border-tuning-phosphor hover:text-tuning-phosphor'
+              }`}
+            >
+              {isPlayingSelected ? h.stopTransmissionBtn : h.playTransmissionBtn}
+            </button>
+          )}
+        </div>
+
+        <div
+          data-testid="voice-transcript-box"
+          aria-live="polite"
+          className="border-l-2 border-tuning-phosphor/70 pl-3.5 py-1 space-y-1.5"
+        >
+          <p className="text-xs sm:text-sm text-bone-lettering leading-relaxed max-w-[64ch]">
+            &ldquo;{activeFrag.transcript}&rdquo;
+          </p>
+          <div className="text-xs text-bone-muted max-w-[64ch]">
+            {audioCopy.voiceFallbackNotice}
+          </div>
+        </div>
+      </div>
+
+      {/* Section E2: Hidden Sub-Carrier Pattern Discovery */}
       <div className="pt-2 border-t border-cabinet-ridge/60 space-y-2">
         <div className="text-xs uppercase font-bold tracking-wider text-bone-muted">
           {tx.sectionHidden}
@@ -178,26 +272,6 @@ export function LastBroadcastTranscript({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {audioSupported && (
-            <button
-              type="button"
-              onClick={() => {
-                if (isPlayingTransmission) {
-                  stopTransmissionPreview();
-                } else {
-                  playTransmissionPreview();
-                }
-              }}
-              aria-pressed={isPlayingTransmission}
-              className={`min-h-[44px] px-3.5 py-2 rounded-[2px] border text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-tuning-phosphor ${
-                isPlayingTransmission
-                  ? 'bg-[#2a1216] border-recording-ink text-recording-ink'
-                  : 'bg-[#170b10] border-bone-muted text-bone-lettering hover:border-tuning-phosphor hover:text-tuning-phosphor'
-              }`}
-            >
-              {isPlayingTransmission ? h.stopTransmissionBtn : h.playTransmissionBtn}
-            </button>
-          )}
           {isDecoded && (
             <button
               type="button"

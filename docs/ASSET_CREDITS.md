@@ -11,6 +11,11 @@ All 3D hardware assemblies (`meridian-receiver-07a.blend` & `meridian-receiver-0
 - `public/graphics/receiver-r07a-fallback.svg` — Accessible vector elevation schematic displayed prior to GLB hydration or under WebGL/reduced-motion fallbacks.
 - `public/graphics/rf-superhet-schematic.svg` — R-07A dual-conversion superheterodyne signal path (`10.7 MHz` IF1 → `455 kHz` IF2 → `CRC-16/CCITT` & RDF loop triangulation) displayed in `/observatory`.
 
+## Original Haunted Score & Operator Voice Assets (`meridian/public/audio/`, Project-Original)
+
+- `public/audio/meridian-nocturne-score.ogg` (`meridian/assets-src/compose_haunted_audio.py`) — Original 48-second seamless circularly crossfaded stereo dark-ambient composition (`D2` tonal centre, shifting unresolved `Dsus2/Dm9` overtones, subtle brown-filtered tape bed, and the recurring 4-note remembered Station 07 bell motif `D4–A4–F4–E4`, mastered with `ffmpeg`; CC0 / Project-Original), paired with procedural chapter-reactive harmonic Web Audio evolution across Chapters 1–6 inside `AudioEngine.ts`.
+- `public/audio/transmission-watch-01.ogg`, `transmission-watch-02.ogg`, `transmission-watch-03.ogg` (`meridian/assets-src/build_haunted_voices.ps1`) — Original scripted Station 07 night-watch operator transmissions (`02:17:04 UTC`, `18.155 MHz Worn Notch`, `Dawn Corridor`), rendered using OS-installed `Microsoft George - English (United Kingdom)` WinRT speech synthesis with SSML pacing and custom `ffmpeg` shortwave receiver bandpass (`310–2900 Hz`), echo chamber reflection, and quiescent floor filtering. Paired cleanly with full human-authored synchronized transcripts across `EN`, `தமிழ்`, and `हिन्दी` (`locales/*.ts`), disclosing `EN-GB` archive recording provenance on non-English locales.
+
 ## Geographic & Scientific Reference Data
 
 - **NOAA NCEI IGRF-14 (`igrf14coeffs.txt`, Public Domain):** 14th Generation International Geomagnetic Reference Field (`https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt`), parsed cleanly via `meridian/assets-src/parse_igrf.py` into `meridian/src/data/igrf14-1994.ts` (`N_max = 10`, Epochs `1979.0` & `1994.0`).

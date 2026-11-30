@@ -7,6 +7,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { useStationAudio } from '@/contexts/StationAudioContext';
 import { LocaleSwitcher } from './LocaleSwitcher';
 import { SoundToggleButton } from './SoundToggleButton';
+import { StationAudioMixer } from './StationAudioMixer';
 
 function NavLinks() {
   const pathname = usePathname();
@@ -23,7 +24,7 @@ function NavLinks() {
 
   return (
     <>
-      <div className="hidden lg:flex items-center gap-5 text-xs">
+      <div className="hidden lg:flex items-center gap-3 xl:gap-5 text-xs">
         {navLinks.map((link) => {
           const isActive =
             link.href === '/'
@@ -46,14 +47,14 @@ function NavLinks() {
             </Link>
           );
         })}
-        <div className="flex items-center gap-2 ml-2 pl-3 border-l border-cabinet-ridge">
+        <div className="flex items-center gap-1.5 xl:gap-2 ml-1 xl:ml-2 pl-2.5 xl:pl-3 border-l border-cabinet-ridge">
           <SoundToggleButton />
           <LocaleSwitcher />
         </div>
       </div>
 
       <div className="flex lg:hidden items-center gap-2">
-        <SoundToggleButton />
+        <SoundToggleButton showMixerButton={false} />
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -87,6 +88,9 @@ function NavLinks() {
               </Link>
             );
           })}
+          <div className="pt-2 border-t border-cabinet-ridge/60">
+            <StationAudioMixer />
+          </div>
         </div>
       )}
     </>
@@ -123,7 +127,7 @@ export function SiteNav() {
             <span className="text-sm font-bold tracking-widest uppercase text-bone-lettering group-hover:text-tuning-phosphor transition-colors">
               {dict.nav.brandTitle}
             </span>
-            <span className="hidden sm:inline text-xs text-bone-muted tracking-wider">
+            <span className="hidden xl:inline text-xs text-bone-muted tracking-wider">
               {dict.nav.brandSub}
             </span>
           </div>

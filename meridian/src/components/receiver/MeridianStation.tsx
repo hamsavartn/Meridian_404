@@ -9,6 +9,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { computeSignalTelemetry } from '@/lib/signalModel';
 import { useLocale, formatTemplate } from '@/contexts/LocaleContext';
 import { useStationAudio } from '@/contexts/StationAudioContext';
+import type { AudioChapterId } from '@/components/meridian/AudioEngine';
 import { LocaleSwitcher } from '@/components/nav/LocaleSwitcher';
 import { SoundToggleButton } from '@/components/nav/SoundToggleButton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -37,6 +38,7 @@ function HauntedListeningStationInner({ pathname }: { pathname: string }) {
     isAudioEnabled: soundEnabled,
     setScene,
     setAfGainLevel,
+    setChapterContext,
     updateReceiverTelemetry,
     playRelayClick,
     playTuningTick,
@@ -45,6 +47,7 @@ function HauntedListeningStationInner({ pathname }: { pathname: string }) {
   } = useStationAudio();
 
   const [focusedAnatomyPartId, setFocusedAnatomyPartId] = useState<string | null>(null);
+  const [visibleChapter, setVisibleChapter] = useState<AudioChapterId>(1);
   const prevPhaseRef = useRef(state.phase);
 
   const telemetry = useMemo(
@@ -81,6 +84,43 @@ function HauntedListeningStationInner({ pathname }: { pathname: string }) {
   useEffect(() => {
     setScene('receiver');
   }, [setScene]);
+
+  // Passive chapter observer evolving dark-ambient score across Chapters 1..6 & Phantom Trace (zero scroll capture / zero voice autoplay)
+  useEffect(() => {
+    if (state.activeTab === 'anatomy') {
+      setChapterContext(4, state.phantomTraceUnlocked);
+      return;
+    }
+    if (state.activeTab === 'transmission') {
+      setChapterContext(5, state.phantomTraceUnlocked);
+      return;
+    }
+    setChapterContext(visibleChapter, state.phantomTraceUnlocked);
+  }, [state.activeTab, state.phantomTraceUnlocked, visibleChapter, setChapterContext]);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || state.activeTab !== 'tuning') return;
+    const mapId = (id: string | null): AudioChapterId => {
+      if (id?.startsWith('chapter-2')) return 2;
+      if (id?.startsWith('chapter-3')) return 3;
+      if (id?.startsWith('chapter-4')) return 4;
+      if (id?.startsWith('chapter-5')) return 5;
+      if (id?.startsWith('chapter-6')) return 6;
+      return 1;
+    };
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisibleChapter(mapId(entry.target.getAttribute('data-testid')));
+          }
+        }
+      },
+      { threshold: 0.35 }
+    );
+    document.querySelectorAll('[data-testid^="chapter-"]').forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, [state.activeTab]);
 
   useEffect(() => {
     setAfGainLevel(state.afGainLevel);
@@ -562,6 +602,8 @@ function HauntedListeningStationInner({ pathname }: { pathname: string }) {
                       telemetry={telemetry}
                       bandwidth={state.bandwidth}
                       reducedMotion={reducedMotion}
+                      phantomTraceActive={state.phantomTraceUnlocked}
+                      phantomLabel={haunted.phantomLegend}
                     />
                   </div>
                   <div className="lg:col-span-6">

@@ -70,3 +70,13 @@ To elevate MERIDIAN without breaking HTTP 404 containment, route parity, real DS
    - `meridian/src/locales/{types,en,ta,hi}.ts` (all 6 chapter headings/descriptions, uncanny logbook notes, reflection ARIA descriptions, `[PLAY TRANSMISSION]` controls)
    - `meridian/tests/unit.test.ts`, `meridian/tests/meridian.spec.ts`, `meridian/tests/visual.spec.ts`
    - `docs/{TOOL_USAGE_EVIDENCE.md,ASSET_CREDITS.md,FACT_VERIFICATION_REGISTER.md,QA_REPORT.md,AI_DISCLOSURE.md}`
+
+---
+
+## 6. Section 6A Audit — Original Haunted Score & Operator Voice Gaps
+
+Added during directive verification against Section `6A` (`Original Haunted Music and Voice`) & updated `Phase F`:
+
+- **Original Music Score (`AMBIENCE / SCORE`) Missing:** Current `AudioEngine.ts` synthesizes only 60 Hz transformer hum, ventilation LFO, and band static; it lacks a composed dark-ambient score with sparse tonal centre, shifting unresolved intervals, the recurring 3–4 note Station 07 signal motif, and seamless chapter-reactive evolution (`Chapter 1`–`6` + Phantom trace widening).
+- **Operator Spoken Voice Assets Missing:** `[▶ PLAY TRANSMISSION]` currently plays Morse-cadence sine tones rather than an actual filtered, intelligible human voice shortwave transmission with synchronized multi-fragment transcripts and explicit EN-GB fallback disclosure for தமிழ் / हिन्दी.
+- **Independent Layer Mixer & Voice Ducking Missing:** Only master mute (`SOUND: OFF` / `ON`) and receiver AF Gain exist; independent controls for `AMBIENCE / SCORE`, `RECEIVER`, and `VOICE`, a master `DynamicsCompressorNode` limiter, and automatic score/static ducking during operator playback still need to be added to `StationAudioContext.tsx`, `AudioEngine.ts`, `StationAudioMixer.tsx`, and `LastBroadcastTranscript.tsx`.

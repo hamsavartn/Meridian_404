@@ -1,0 +1,22 @@
+# OS & Editor Junk
+.DS_Store
+Thumbs.db
+*.log
+
+# Node & Build Outputs
+node_modules/
+.next/
+out/
+.vercel/
+.test-dist/
+test-results/
+playwright-report/
+tests/artifacts/
+
+# Secrets & Environment Files
+.env
+.env.local
+.env.*.local
+*.pem
+*.zip
+*.tsbuildinfo

@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  /* Official FILE 04-A — Haunted ("The Last Transmission") Palette */
+  --color-cabinet-blackout: #12090c;
+  --color-bone-lettering: #f1e6d6;
+  --color-recording-ink: #ff5c61;
+  --color-tuning-phosphor: #9dff7a;
+
+  /* Derived Haunted Receiver Material & Contrast Tones */
+  --color-cabinet-surface: #1b0e13;
+  --color-cabinet-recessed: #0c0508;
+  --color-cabinet-ridge: #4b3238;
+  --color-bone-muted: #d4c3b3;
+  --color-recording-dim: #9e2d34;
+  --color-dial-warm: #e6d3bd;
+
+  /* Semantic Shadcn Tokens Mapped to FILE 04-A */
+  --color-background: #12090c;
+  --color-foreground: #f1e6d6;
+  --color-card: #1b0e13;
+  --color-card-foreground: #f1e6d6;
+  --color-popover: #0c0508;
+  --color-popover-foreground: #f1e6d6;
+  --color-primary: #f1e6d6;
+  --color-primary-foreground: #12090c;
+  --color-secondary: #1b0e13;
+  --color-secondary-foreground: #d4c3b3;
+  --color-muted: #1b0e13;
+  --color-muted-foreground: #d4c3b3;
+  --color-accent: #9dff7a;
+  --color-accent-foreground: #12090c;
+  --color-destructive: #ff5c61;
+  --color-destructive-foreground: #12090c;
+  --color-border: #4b3238;
+  --color-input: #4b3238;
+  --color-ring: #9dff7a;
+
+  --font-mono: var(--font-share-tech-mono), var(--font-noto-tamil), var(--font-noto-devanagari), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-space-grotesk), var(--font-noto-tamil), var(--font-noto-devanagari), ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility shadow-inset-panel {
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(241, 230, 214, 0.06);
+}
+
+@utility shadow-crt-screen {
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.88), inset 0 0 14px rgba(255, 92, 97, 0.06);
+}
+
+@utility shadow-phosphor-glow {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
+@utility shadow-recording-glow {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
+:root {
+  color-scheme: dark;
+  --background: #12090c;
+  --foreground: #f1e6d6;
+  --card: #1b0e13;
+  --card-foreground: #f1e6d6;
+  --popover: #0c0508;
+  --popover-foreground: #f1e6d6;
+  --primary: #f1e6d6;
+  --primary-foreground: #12090c;
+  --secondary: #1b0e13;
+  --secondary-foreground: #d4c3b3;
+  --muted: #1b0e13;
+  --muted-foreground: #d4c3b3;
+  --accent: #9dff7a;
+  --accent-foreground: #12090c;
+  --destructive: #ff5c61;
+  --destructive-foreground: #12090c;
+  --border: #4b3238;
+  --input: #4b3238;
+  --ring: #9dff7a;
+}
+
+html {
+  background-color: #12090c;
+  scrollbar-color: #4b3238 #0c0508;
+  scrollbar-width: thin;
+}
+
+body {
+  background-color: #12090c;
+  color: #f1e6d6;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+}
+
+/* Official Lenis Smooth-Scroll CSS Semantics */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Crisp hardware hairlines & accessible keyboard focus rings */
+:focus-visible {
+  outline: 2px solid #9dff7a;
+  outline-offset: 2px;
+}
+
+.cabinet-vignette {
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(6, 2, 4, 0.58) 100%);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0c0508;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4b3238;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff5c61;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}

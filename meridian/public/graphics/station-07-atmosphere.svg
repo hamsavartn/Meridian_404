@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 760" width="1440" height="760" fill="none">
+  <defs>
+    <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b0507"/>
+      <stop offset="52%" stop-color="#180c11"/>
+      <stop offset="86%" stop-color="#281219"/>
+      <stop offset="100%" stop-color="#12090c"/>
+    </linearGradient>
+    <radialGradient id="beaconGlow" cx="76%" cy="34%" r="36%">
+      <stop offset="0%" stop-color="#ff5c61" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#ff5c61" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#12090c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="phosphorWash" cx="30%" cy="40%" r="42%">
+      <stop offset="0%" stop-color="#9dff7a" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#12090c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rainGlass" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0%" stop-color="#f1e6d6" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#12090c" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Night Sky & Subtle Geomagnetic Horizon -->
+  <rect width="1440" height="760" fill="url(#duskSky)"/>
+  <rect width="1440" height="760" fill="url(#phosphorWash)"/>
+  <rect width="1440" height="760" fill="url(#beaconGlow)"/>
+
+  <!-- Faint Ionospheric Veil -->
+  <path d="M0 240 Q 340 160 720 225 T 1440 190" stroke="#9dff7a" stroke-width="1.5" stroke-opacity="0.18"/>
+  <path d="M0 268 Q 380 195 760 250 T 1440 218" stroke="#9dff7a" stroke-width="1" stroke-opacity="0.1"/>
+  <path d="M0 302 Q 420 245 810 285 T 1440 256" stroke="#f1e6d6" stroke-width="0.75" stroke-opacity="0.08"/>
+
+  <!-- Inland Southwest England Limestone Ridge Silhouettes -->
+  <path d="M0 530 L170 495 L340 508 L540 468 L740 492 L950 458 L1190 482 L1440 448 L1440 760 L0 760 Z" fill="#160a0f"/>
+  <path d="M0 582 L220 554 L480 570 L690 540 L990 562 L1230 534 L1440 550 L1440 760 L0 760 Z" fill="#12090c"/>
+
+  <!-- Limestone Concrete Bunker Wall Outline -->
+  <path d="M980 556 L980 494 L1068 486 L1082 550" stroke="#4b3238" stroke-width="1.5" fill="#190d11" opacity="0.85"/>
+  <rect x="994" y="508" width="22" height="10" fill="#ff5c61" fill-opacity="0.4"/>
+
+  <!-- Steel HF Receiving Rhombic Mast & Guy Wires -->
+  <g stroke="#d4c3b3" stroke-opacity="0.34" stroke-width="1.2">
+    <line x1="1095" y1="538" x2="1095" y2="148"/>
+    <line x1="1121" y1="538" x2="1121" y2="148"/>
+    <!-- Truss bracing -->
+    <polyline points="1095,500 1121,455 1095,410 1121,365 1095,320 1121,275 1095,230 1121,185 1095,148" fill="none"/>
+    <polyline points="1121,500 1095,455 1121,410 1095,365 1121,320 1095,275 1121,230 1095,185 1121,148" fill="none"/>
+    <!-- Cross arms -->
+    <line x1="1040" y1="186" x2="1176" y2="186" stroke-width="1.8"/>
+    <line x1="1055" y1="252" x2="1161" y2="252"/>
+    <!-- Longwire feeders and anchor guy wires -->
+    <line x1="1095" y1="168" x2="860" y2="544" stroke-dasharray="4 4"/>
+    <line x1="1121" y1="168" x2="1365" y2="546" stroke-dasharray="4 4"/>
+    <path d="M1040 186 Q 760 295 360 365" stroke="#f1e6d6" stroke-opacity="0.18"/>
+    <path d="M1176 186 Q 890 315 360 390" stroke="#f1e6d6" stroke-opacity="0.14"/>
+  </g>
+  <!-- Obstruction Beacon Lamp (Red Recording Ink) -->
+  <circle cx="1108" cy="142" r="5" fill="#ff5c61"/>
+  <circle cx="1108" cy="142" r="14" stroke="#ff5c61" stroke-opacity="0.45" stroke-width="1"/>
+
+  <!-- Secondary Crossed-Loop DF Array Silhouette -->
+  <g transform="translate(275 430)" stroke="#d4c3b3" stroke-opacity="0.28">
+    <line x1="0" y1="125" x2="0" y2="0" stroke-width="2"/>
+    <ellipse cx="0" cy="-14" rx="28" ry="28" stroke-width="1.6"/>
+    <ellipse cx="0" cy="-14" rx="11" ry="28" stroke-width="1.2"/>
+    <line x1="-28" y1="-14" x2="28" y2="-14" stroke-width="0.9"/>
+  </g>
+
+  <!-- Subtle Listening Bay Window Mullions & Rain Streaks -->
+  <rect x="0" y="0" width="1440" height="760" fill="url(#rainGlass)"/>
+  <g stroke="#2a161c" stroke-width="10" opacity="0.6">
+    <line x1="480" y1="0" x2="480" y2="760"/>
+    <line x1="960" y1="0" x2="960" y2="760"/>
+    <line x1="0" y1="440" x2="1440" y2="440" stroke-width="6"/>
+  </g>
+  <g stroke="#f1e6d6" stroke-opacity="0.08" stroke-width="1" stroke-linecap="round">
+    <line x1="164" y1="92" x2="156" y2="152"/>
+    <line x1="212" y1="184" x2="206" y2="236"/>
+    <line x1="598" y1="118" x2="590" y2="190"/>
+    <line x1="742" y1="74" x2="736" y2="128"/>
+    <line x1="1186" y1="112" x2="1178" y2="174"/>
+    <line x1="1284" y1="210" x2="1278" y2="262"/>
+  </g>
+
+  <!-- Foreground Instrument Desk Edge -->
+  <rect x="0" y="655" width="1440" height="105" fill="#0d0609"/>
+  <line x1="0" y1="655" x2="1440" y2="655" stroke="#4b3238" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" fill="none">
+  <rect width="960" height="320" rx="3" fill="#0c0508" stroke="#4b3238" stroke-width="1.5"/>
+  <text x="28" y="34" fill="#f1e6d6" font-family="monospace" font-size="13" font-weight="bold">STATION 07 · R-07A DUAL-CONVERSION SUPERHETERODYNE &amp; LOOP RDF ARCHITECTURE</text>
+
+  <!-- Signal Path Connectors -->
+  <g stroke="#9dff7a" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="158" y1="138" x2="198" y2="138"/>
+    <line x1="316" y1="138" x2="356" y2="138"/>
+    <line x1="474" y1="138" x2="514" y2="138"/>
+    <line x1="632" y1="138" x2="672" y2="138"/>
+    <line x1="790" y1="138" x2="826" y2="138"/>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#9dff7a"/>
+    </marker>
+  </defs>
+
+  <!-- Stage 1: SO-239 & Preselector -->
+  <rect x="28" y="92" width="130" height="92" rx="2" fill="#1b0e13" stroke="#d4c3b3" stroke-width="1.5"/>
+  <text x="93" y="122" text-anchor="middle" fill="#ff5c61" font-family="monospace" font-size="11" font-weight="bold">01 · ANTENNA/RDF</text>
+  <text x="93" y="143" text-anchor="middle" fill="#f1e6d6" font-family="monospace" font-size="11">17.4–19.8 MHz</text>
+  <text x="93" y="164" text-anchor="middle" fill="#d4c3b3" font-family="monospace" font-size="10">Balun + Loop Null</text>
+
+  <!-- Stage 2: JFET RF Amp -->
+  <rect x="200" y="92" width="116" height="92" rx="2" fill="#1b0e13" stroke="#4b3238" stroke-width="1.5"/>
+  <text x="258" y="122" text-anchor="middle" fill="#ff5c61" font-family="monospace" font-size="11" font-weight="bold">02 · RF AMP</text>
+  <text x="258" y="143" text-anchor="middle" fill="#f1e6d6" font-family="monospace" font-size="11">Dual-Gate JFET</text>
+  <text x="258" y="164" text-anchor="middle" fill="#d4c3b3" font-family="monospace" font-size="10">Varactor Tracked</text>
+
+  <!-- Stage 3: PLL Mixer -->
+  <rect x="358" y="92" width="116" height="92" rx="2" fill="#1b0e13" stroke="#4b3238" stroke-width="1.5"/>
+  <text x="416" y="122" text-anchor="middle" fill="#ff5c61" font-family="monospace" font-size="11" font-weight="bold">03 · 1ST MIXER</text>
+  <text x="416" y="143" text-anchor="middle" fill="#f1e6d6" font-family="monospace" font-size="11">IF1 = 10.7 MHz</text>
+  <text x="416" y="164" text-anchor="middle" fill="#d4c3b3" font-family="monospace" font-size="10">Diode Ring + PLL</text>
+
+  <!-- Stage 4: Crystal IF Ladder -->
+  <rect x="516" y="92" width="116" height="92" rx="2" fill="#1b0e13" stroke="#9dff7a" stroke-width="1.5"/>
+  <text x="574" y="122" text-anchor="middle" fill="#9dff7a" font-family="monospace" font-size="11" font-weight="bold">04 · IF2 FILTER</text>
+  <text x="574" y="143" text-anchor="middle" fill="#f1e6d6" font-family="monospace" font-size="11">455 kHz Quartz</text>
+  <text x="574" y="164" text-anchor="middle" fill="#d4c3b3" font-family="monospace" font-size="10">6k / 2.4k / 500Hz</text>
+
+  <!-- Stage 5: Detector + BFO + AGC -->
+  <rect x="674" y="92" width="116" height="92" rx="2" fill="#1b0e13" stroke="#4b3238" stroke-width="1.5"/>
+  <text x="732" y="122" text-anchor="middle" fill="#ff5c61" font-family="monospace" font-size="11" font-weight="bold">05 · DEMOD</text>
+  <text x="732" y="143" text-anchor="middle" fill="#f1e6d6" font-family="monospace" font-size="11">Product + BFO</text>
+  <text x="732" y="164" text-anchor="middle" fill="#d4c3b3" font-family="monospace" font-size="10">Hang-AGC / S-Meter</text>
+
+  <!-- Stage 6: Class-AB Speaker -->
+  <rect x="828" y="92" width="104" height="92" rx="2" fill="#1b0e13" stroke="#4b3238" stroke-width="1.5"/>
+  <text x="880" y="122" text-anchor="middle" fill="#ff5c61" font-family="monospace" font-size="11" font-weight="bold">06 · AUDIO</text>
+  <text x="880" y="143" text-anchor="middle" fill="#f1e6d6" font-family="monospace" font-size="11">Class-AB Amp</text>
+  <text x="880" y="164" text-anchor="middle" fill="#d4c3b3" font-family="monospace" font-size="10">Speaker / Phones</text>
+
+  <!-- Feedback AGC Loop & Power Rail -->
+  <path d="M732 184 L732 232 L258 232 L258 184" stroke="#ff5c61" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+  <text x="495" y="250" text-anchor="middle" fill="#ff5c61" font-family="monospace" font-size="11">AGC FEEDBACK BUS (PREVENTS JFET / IF OVERLOAD CLIPPING)</text>
+  <text x="28" y="294" fill="#d4c3b3" font-family="monospace" font-size="10.5">POWER SUPPLY RAIL: 12V REGULATED LINEAR TOROID · ZERO VACUUM TUBES · BROWSER DSP EQUIVALENT MODEL (24 kHz IQ BASEBAND)</text>
+</svg>

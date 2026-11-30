@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <rect width="128" height="128" rx="4" fill="#12090c"/>
+  <circle cx="64" cy="64" r="56" fill="#1b0e13" stroke="#4b3238" stroke-width="2"/>
+  <circle cx="64" cy="64" r="46" stroke="#d4c3b3" stroke-width="1" stroke-dasharray="3 4"/>
+  <circle cx="64" cy="64" r="30" stroke="#f1e6d6" stroke-width="1.5"/>
+  <!-- Crosshairs -->
+  <line x1="64" y1="10" x2="64" y2="28" stroke="#f1e6d6" stroke-width="1.5"/>
+  <line x1="64" y1="100" x2="64" y2="118" stroke="#f1e6d6" stroke-width="1.5"/>
+  <line x1="10" y1="64" x2="28" y2="64" stroke="#f1e6d6" stroke-width="1.5"/>
+  <line x1="100" y1="64" x2="118" y2="64" stroke="#f1e6d6" stroke-width="1.5"/>
+  <!-- Magnetospheric dipole shells inside central bezel -->
+  <path d="M64 34 C44 40 38 56 38 64 C38 72 44 88 64 94" stroke="#9dff7a" stroke-width="1.5" opacity="0.85"/>
+  <path d="M64 34 C84 40 90 56 90 64 C90 72 84 88 64 94" stroke="#9dff7a" stroke-width="1.5" opacity="0.85"/>
+  <path d="M64 34 C53 45 50 56 50 64 C50 72 53 83 64 94" stroke="#d4c3b3" stroke-width="1" opacity="0.6"/>
+  <path d="M64 34 C75 45 78 56 78 64 C78 72 75 83 64 94" stroke="#d4c3b3" stroke-width="1" opacity="0.6"/>
+  <!-- Worn carrier needle & recording pivot -->
+  <line x1="64" y1="64" x2="86" y2="41" stroke="#ff5c61" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="4" fill="#ff5c61"/>
+  <circle cx="64" cy="64" r="1.5" fill="#12090c"/>
+  <text x="64" y="24" text-anchor="middle" fill="#f1e6d6" font-family="monospace" font-size="7.5" font-weight="bold" letter-spacing="1.5">MRO · 07</text>
+  <text x="64" y="109" text-anchor="middle" fill="#d4c3b3" font-family="monospace" font-size="6.5" letter-spacing="1">51.40N 2.10W</text>
+</svg>

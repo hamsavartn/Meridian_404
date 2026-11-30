@@ -42,6 +42,8 @@ export interface RadioReceiver3DProps {
   staticExplodeProgress?: number;
   selectedPartId?: string | null;
   isolatedPartId?: string | null;
+  recorderAnomalyActive?: boolean;
+  secondNeedleMHz?: number | null;
   onSelectPart?: (partId: string) => void;
   onModelReady?: () => void;
 }
@@ -235,6 +237,8 @@ function BlenderReceiverAssembly({
   staticExplodeProgress = 0,
   selectedPartId = null,
   isolatedPartId = null,
+  recorderAnomalyActive = false,
+  secondNeedleMHz = null,
   onSelectPart,
   onModelReady,
   boundsRef,
@@ -242,6 +246,7 @@ function BlenderReceiverAssembly({
   boundsRef: React.MutableRefObject<{ center: THREE.Vector3; size: THREE.Vector3 }>;
 }) {
   const gltf = useGLTF(GLB_PATH);
+  const ghostPtrRef = useRef<THREE.Mesh | null>(null);
 
   const telemetry = useMemo(
     () =>
@@ -434,6 +439,19 @@ function BlenderReceiverAssembly({
       reg.scalePtr.position.x = Math.max(-1.32, Math.min(1.12, -1.30 + normTune * 2.40 + arrivalSweep));
       reg.scalePtr.position.z = reg.scalePtrBaseZ;
     }
+    if (ghostPtrRef.current) {
+      if (secondNeedleMHz !== null && !reducedMotion) {
+        const ghostNorm = Math.max(
+          0,
+          Math.min(1, (secondNeedleMHz - BAND_MIN_MHZ) / (BAND_MAX_MHZ - BAND_MIN_MHZ))
+        );
+        ghostPtrRef.current.visible = true;
+        ghostPtrRef.current.position.x = -1.3 + ghostNorm * 2.4;
+        ghostPtrRef.current.position.z = reg.scalePtrBaseZ + 0.015;
+      } else {
+        ghostPtrRef.current.visible = false;
+      }
+    }
     if (reg.sMeterNeedle) {
       reg.sMeterNeedle.rotation.z = (-telemetry.sMeterAngleDeg * Math.PI) / 180;
     }
@@ -451,18 +469,21 @@ function BlenderReceiverAssembly({
     if (reg.dialMat) {
       const arrivalGlow =
         arriving && !reducedMotion
-          ? 0.52 + 0.36 * (0.5 + 0.5 * Math.sin(clock.getElapsedTime() * 6.0))
+          ? 0.24 + Math.min(0.65, clock.getElapsedTime() * 0.45)
           : 0.42;
       reg.dialMat.emissiveIntensity = arrivalGlow + telemetry.signalStrength * 0.48;
     }
     if (reg.recordLedMat) {
+      const anomPulse = recorderAnomalyActive ? 2.15 : 1.1;
       const pulse = reducedMotion
-        ? 1.3
+        ? recorderAnomalyActive
+          ? 1.9
+          : 1.3
         : arriving
-        ? 1.35 + Math.sin(clock.getElapsedTime() * 8.0) * 0.45
-        : 1.1 + Math.sin(clock.getElapsedTime() * 2.4) * 0.35;
+        ? 1.65 + Math.sin(clock.getElapsedTime() * 7.5) * 0.45
+        : anomPulse + Math.sin(clock.getElapsedTime() * 1.9) * 0.35;
       reg.recordLedMat.emissiveIntensity =
-        telemetry.lampState === 'RED_STANDBY' || arriving ? pulse : 0.45;
+        telemetry.lampState === 'RED_STANDBY' || arriving || recorderAnomalyActive ? pulse : 0.45;
     }
     if (reg.lockLedMat) {
       reg.lockLedMat.emissiveIntensity =
@@ -522,23 +543,29 @@ function BlenderReceiverAssembly({
   });
 
   return (
-    <primitive
-      object={clonedScene}
-      onClick={(e: { stopPropagation: () => void; object: THREE.Object3D }) => {
-        if (!onSelectPart) return;
-        e.stopPropagation();
-        const asmId = e.object?.userData?.asmId as string | undefined;
-        if (asmId) {
-          onSelectPart(asmId);
-        }
-      }}
-      onPointerOver={() => {
-        if (onSelectPart) document.body.style.cursor = 'pointer';
-      }}
-      onPointerOut={() => {
-        document.body.style.cursor = 'auto';
-      }}
-    />
+    <group>
+      <mesh ref={ghostPtrRef} visible={false} position={[0, 0.08, 1.37]}>
+        <boxGeometry args={[0.028, 0.34, 0.014]} />
+        <meshBasicMaterial color="#ff5c61" transparent opacity={0.42} />
+      </mesh>
+      <primitive
+        object={clonedScene}
+        onClick={(e: { stopPropagation: () => void; object: THREE.Object3D }) => {
+          if (!onSelectPart) return;
+          e.stopPropagation();
+          const asmId = e.object?.userData?.asmId as string | undefined;
+          if (asmId) {
+            onSelectPart(asmId);
+          }
+        }}
+        onPointerOver={() => {
+          if (onSelectPart) document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = 'auto';
+        }}
+      />
+    </group>
   );
 }
 

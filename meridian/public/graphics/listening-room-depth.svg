@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" fill="none">
+  <defs>
+    <linearGradient id="vaultWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b0507"/>
+      <stop offset="45%" stop-color="#14090d"/>
+      <stop offset="100%" stop-color="#0d0608"/>
+    </linearGradient>
+    <linearGradient id="apertureGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0c0609"/>
+      <stop offset="58%" stop-color="#1b0d13"/>
+      <stop offset="88%" stop-color="#28141b"/>
+      <stop offset="100%" stop-color="#13090c"/>
+    </linearGradient>
+    <radialGradient id="consoleCone" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#f1e6d6" stop-opacity="0.06"/>
+      <stop offset="55%" stop-color="#ff5c61" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#12090c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beaconAura" cx="81%" cy="22%" r="22%">
+      <stop offset="0%" stop-color="#ff5c61" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#ff5c61" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#12090c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Deep Subterranean Concrete Listening Vault Walls -->
+  <rect width="1600" height="900" fill="url(#vaultWall)"/>
+  <rect width="1600" height="900" fill="url(#consoleCone)"/>
+
+  <!-- Observation Aperture Opening onto Southwest England Limestone Ridge -->
+  <rect x="88" y="38" width="1424" height="538" rx="4" fill="url(#apertureGlass)" stroke="#2b171d" stroke-width="4"/>
+  <rect x="88" y="38" width="1424" height="538" fill="url(#beaconAura)"/>
+
+  <!-- Distant Inland Limestone Ridge Horizons (Wiltshire Uplands) -->
+  <path d="M88 430 L260 398 L455 415 L670 374 L910 396 L1120 356 L1335 384 L1512 348 L1512 576 L88 576 Z" fill="#180b10"/>
+  <path d="M88 476 L310 448 L575 466 L825 434 L1060 456 L1290 426 L1512 444 L1512 576 L88 576 Z" fill="#13090c"/>
+
+  <!-- Distant HF Rhombic Antenna Truss & Crossed-Loop DF Mast -->
+  <g stroke="#d4c3b3" stroke-opacity="0.28" stroke-width="1.3">
+    <line x1="1280" y1="452" x2="1280" y2="128"/>
+    <line x1="1308" y1="452" x2="1308" y2="128"/>
+    <polyline points="1280,418 1308,372 1280,326 1308,280 1280,234 1308,188 1280,142" fill="none"/>
+    <polyline points="1308,418 1280,372 1308,326 1280,280 1308,234 1280,188 1308,142" fill="none"/>
+    <line x1="1225" y1="168" x2="1363" y2="168" stroke-width="1.8"/>
+    <line x1="1244" y1="226" x2="1344" y2="226"/>
+    <line x1="1280" y1="148" x2="1085" y2="462" stroke-dasharray="5 5"/>
+    <line x1="1308" y1="148" x2="1480" y2="458" stroke-dasharray="5 5"/>
+    <path d="M1225 168 Q 920 282 540 335" stroke="#f1e6d6" stroke-opacity="0.14"/>
+  </g>
+  <circle cx="1294" cy="122" r="4.5" fill="#ff5c61" fill-opacity="0.72"/>
+
+  <!-- Secondary Crossed-Loop Field Array -->
+  <g transform="translate(278 362)" stroke="#d4c3b3" stroke-opacity="0.24" stroke-width="1.4">
+    <line x1="0" y1="108" x2="0" y2="0"/>
+    <ellipse cx="0" cy="-18" rx="28" ry="28"/>
+    <ellipse cx="0" cy="-18" rx="11" ry="28"/>
+    <line x1="-28" y1="-18" x2="28" y2="-18" stroke-width="0.9"/>
+  </g>
+
+  <!-- Steel Window Mullions & Recessed Bunker Reveal -->
+  <g stroke="#221016" stroke-width="12" opacity="0.88">
+    <line x1="562" y1="38" x2="562" y2="576"/>
+    <line x1="1038" y1="38" x2="1038" y2="576"/>
+    <line x1="88" y1="312" x2="1512" y2="312" stroke-width="8"/>
+  </g>
+  <!-- Condensation Glints on Glass Corners -->
+  <g stroke="#f1e6d6" stroke-opacity="0.09" stroke-width="1" stroke-linecap="round">
+    <line x1="172" y1="92" x2="164" y2="152"/>
+    <line x1="205" y1="128" x2="198" y2="176"/>
+    <line x1="1384" y1="112" x2="1376" y2="168"/>
+    <line x1="1420" y1="176" x2="1413" y2="220"/>
+  </g>
+
+  <!-- Interior Bunker Cable Conduits along Side Masonry -->
+  <g stroke="#2d1920" stroke-width="2.5">
+    <line x1="36" y1="0" x2="36" y2="900"/>
+    <line x1="48" y1="0" x2="48" y2="900" stroke-width="1.2"/>
+    <line x1="1552" y1="0" x2="1552" y2="900"/>
+  </g>
+
+  <!-- Foreground Bench Sill, Open Watch Logbook & Coiled Headphone Cable -->
+  <rect x="0" y="742" width="1600" height="158" fill="#090406"/>
+  <line x1="0" y1="742" x2="1600" y2="742" stroke="#362027" stroke-width="2"/>
+  <path d="M52 752 L252 752 L268 852 L40 852 Z" fill="#140a0e" stroke="#4b3238" stroke-width="1.5"/>
+  <line x1="148" y1="752" x2="154" y2="852" stroke="#2c191f" stroke-width="1.5"/>
+  <line x1="78" y1="776" x2="132" y2="776" stroke="#d4c3b3" stroke-opacity="0.22" stroke-width="1.2"/>
+  <line x1="74" y1="794" x2="128" y2="794" stroke="#ff5c61" stroke-opacity="0.32" stroke-width="1.2"/>
+  <!-- Coiled Headphone Lead Entering Console Margin -->
+  <path d="M1380 742 C1392 790, 1455 812, 1422 848 C1390 882, 1492 886, 1525 836" stroke="#2a161c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M1380 742 C1392 790, 1455 812, 1422 848" stroke="#4b3238" stroke-opacity="0.45" stroke-width="1.4"/>
+</svg>

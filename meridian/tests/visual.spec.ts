@@ -29,13 +29,13 @@ test.describe('MERIDIAN FILE 04-A Comprehensive Phase 14 Visual Audit Captures',
     await page.waitForTimeout(650);
     await page.screenshot({ path: 'tests/artifacts/globe-particle-inspection.png', fullPage: false });
 
-    // 3. 404 Arrival (captured live inside non-blocking 850ms sweep) & Idle Static First Screen
+    // 3. 404 Arrival (captured live inside non-blocking 1450ms sweep) & Idle Static First Screen
     const res404 = await page.goto('/archive/field-data/sector-404');
     expect(res404?.status()).toBe(404);
-    await page.waitForTimeout(180);
+    await page.waitForTimeout(280);
     await page.screenshot({ path: 'tests/artifacts/404-arrival-1440.png', fullPage: false });
 
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: 'tests/artifacts/404-idle-1440.png', fullPage: false });
     await page.screenshot({ path: 'tests/artifacts/404-idle-full-1440.png', fullPage: true });
 
@@ -71,6 +71,25 @@ test.describe('MERIDIAN FILE 04-A Comprehensive Phase 14 Visual Audit Captures',
     await page.getByRole('button', { name: /\[\+\] INSPECT SUB-CARRIER BEACON PATTERN/i }).click();
     await page.waitForTimeout(450);
     await page.screenshot({ path: 'tests/artifacts/404-transmission-recovered.png', fullPage: true });
+
+    // 4b. Haunted Addendum States: Reflection + Phantom Waterfall + 6-Chapter Scroll Stops
+    await page.getByTestId('operator-reflection-toggle').click();
+    await page.waitForTimeout(600);
+    await page.getByTestId('chapter-1-listening-room').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: 'tests/artifacts/404-phantom-reflection.png', fullPage: false });
+
+    for (const [label, frac] of [
+      ['20', 0.2],
+      ['40', 0.4],
+      ['60', 0.6],
+      ['80', 0.8],
+      ['100', 1.0],
+    ] as const) {
+      await page.evaluate((f) => window.scrollTo(0, document.body.scrollHeight * f), frac);
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `tests/artifacts/404-chapters-${label}.png`, fullPage: false });
+    }
 
     // 5. Actual Scroll-Driven Anatomy Explode Captures: Assembled -> Mid -> Full
     await page.getByRole('tab', { name: 'RECEIVER ANATOMY' }).click();
@@ -113,7 +132,7 @@ test.describe('MERIDIAN FILE 04-A Comprehensive Phase 14 Visual Audit Captures',
 
     const res404 = await page.goto('/meridian-missing-record');
     expect(res404?.status()).toBe(404);
-    await page.waitForTimeout(1050);
+    await page.waitForTimeout(1600);
     await page.screenshot({ path: 'tests/artifacts/404-idle-360.png', fullPage: false });
 
     await page.getByRole('tab', { name: 'RECEIVER ANATOMY' }).click();
@@ -123,5 +142,17 @@ test.describe('MERIDIAN FILE 04-A Comprehensive Phase 14 Visual Audit Captures',
     await page.screenshot({ path: 'tests/artifacts/anatomy-mobile.png', fullPage: false });
 
     await mobileCtx.close();
+
+    // Reduced-Motion Verification Capture
+    const reducedCtx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: 'reduce',
+    });
+    const reducedPage = await reducedCtx.newPage();
+    const resReduced = await reducedPage.goto('/archive/field-data/sector-404');
+    expect(resReduced?.status()).toBe(404);
+    await reducedPage.waitForTimeout(450);
+    await reducedPage.screenshot({ path: 'tests/artifacts/404-reduced-motion.png', fullPage: false });
+    await reducedCtx.close();
   });
 });

@@ -1,0 +1,18 @@
+# MCP Registry — Project MERIDIAN (`V3 Verified`)
+
+**Workspace Configuration:** `.agents/mcp_config.json`  
+**Security Policy:** Zero hardcoded credentials or tokens in JSON files; all servers rely on keyless endpoints, local `stdio`, or user OAuth sessions (`vercel`).
+
+| # | MCP Server | Transport | V3 Status | Observed Evidence (2026-11-30 IST) |
+|---|---|---|---|---|
+| 1 | **Context7** (`@upstash/context7-mcp`) | Built-in + `.agents/mcp_config.json` | **VERIFIED WORKING** (`CALLED`) | Resolved `/greensock/react`, `/websites/gsap`, `/darkroomengineering/lenis`, `/shadcn-ui/ui`, `/websites/ui_shadcn`. (`query-docs` follow-ups interrupted when IDE server restarted at `09:41:21Z`, verified further via CLI & web search). |
+| 2 | **Motion AI Kit MCP** (`https://mcp.motion.dev`) | Built-in + `.agents/mcp_config.json` | **VERIFIED WORKING** (`CALLED`) | Called `search-motion-docs` (`platform: "react"`, `AnimatePresence useReducedMotion`) — returned Motion codex guidance (`MotionScore` + Radix pattern + `motion` vs `framer-motion` compatibility). |
+| 3 | **Sequential Thinking** | Built-in + `.agents/mcp_config.json` | **VERIFIED WORKING** (`CALLED`) | Executed live `sequentialthinking` (`thoughtNumber: 1`) structuring GSAP/Lenis single-RAF architecture and animation ownership boundaries. |
+| 4 | **Firecrawl** (`https://mcp.firecrawl.dev/v2/mcp`) | Built-in + `.agents/mcp_config.json` | **VERIFIED WORKING** (`CALLED`) | Scraped live `https://hax.baby/hack404/problem` (`steps/2807/output.txt`, verifying exact FILE 04-A palette, deadline & rubric) and searched GSAP ScrollTrigger + Lenis React integration (`creditsUsed: 2`). |
+| 5 | **Next.js DevTools** (`next-devtools-mcp`) | Built-in + `.agents/mcp_config.json` | **VERIFIED WORKING** (`CONNECTED + CALLED`) | Called `nextjs_index(port: 3000)` — connected live to running Next.js `16.4.6` server (PID `24508`), enumerating all 9 runtime MCP tools (`get_routes`, `get_compilation_issues`, `get_errors`, etc.). |
+| 6 | **shadcn CLI & MCP** (`shadcn@latest mcp`) | CLI verified + `.agents/mcp_config.json` | **CONFIGURED + CLI VERIFIED** | Added official `"shadcn": { "command": "npx", "args": ["-y", "shadcn@latest", "mcp"] }` to `.agents/mcp_config.json`; verified `shadcn@4.23.1` `mcp --help` & `view @shadcn/tabs @shadcn/slider`. |
+| 7 | **Chrome DevTools** (`chrome-devtools-mcp`) | Built-in + `.agents/mcp_config.json` | **CONFIGURED (MID-CALL RESET -> CLI CDP FALLBACK)** | `list_pages` was canceled during `09:41:21Z` server restart and subsequent `call_mcp_tool` removal; verified locally via Playwright Chromium & Chrome binary (`--remote-debugging-port` / CDP performance/console audit). |
+| 8 | **Microsoft Playwright** (`@playwright/mcp`) | Built-in + `.agents/mcp_config.json` | **CONFIGURED (MID-CALL RESET -> `@playwright/test` + `playwright-cli` ACTIVE)** | `browser_navigate` canceled by `09:41:21Z` server restart; verified end-to-end via `@playwright/cli@0.1.25` and `@playwright/test@1.65.1` (`8/8` tests passing cleanly). |
+| 9 | **GitHub MCP** (`https://api.githubcopilot.com/mcp/`) | Built-in + `.agents/mcp_config.json` | **CONFIGURED (MID-CALL RESET)** | Remote endpoint configured; live `search_repositories` canceled by `09:41:21Z` server restart (`DavidHDev/react-bits` license verified via `search_web`). |
+| 10 | **Vercel MCP** (`https://mcp.vercel.com`) | `.agents/mcp_config.json` | **BLOCKED (Auth)** | `npx vercel whoami` returned `Logged out.` (exit `1`). Production deployment awaits one-time user `vercel login`. |
+| — | **21st.dev / Blender MCP** | — | **UNAVAILABLE / OMITTED** | No free/authenticated `21st.dev` token in workspace; `blender` binary absent on PATH (using existing `.blend`/GLB + R3F). |

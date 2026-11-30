@@ -22,6 +22,10 @@ export class HauntedReceiverAudio {
   private staticSource: AudioBufferSourceNode | null = null;
   private staticFilter: BiquadFilterNode | null = null;
   private staticGain: GainNode | null = null;
+  private ventLfo: OscillatorNode | null = null;
+  private ventLfoGain: GainNode | null = null;
+  private activeFragmentNodes: Array<{ stop: () => void; disconnect: () => void }> = [];
+  private fragmentTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private isMuted = true;
   private afGain = 0.78;
   private lastTickAt = 0;
@@ -94,6 +98,16 @@ export class HauntedReceiverAudio {
       this.staticFilter.connect(this.staticGain);
       this.staticGain.connect(this.masterGain);
       this.staticSource.start();
+
+      // 4. Slow subterranean ventilation breathing LFO (0.08 Hz subtle air pressure variance)
+      this.ventLfo = this.ctx.createOscillator();
+      this.ventLfo.type = 'sine';
+      this.ventLfo.frequency.setValueAtTime(0.08, this.ctx.currentTime);
+      this.ventLfoGain = this.ctx.createGain();
+      this.ventLfoGain.gain.setValueAtTime(0.005, this.ctx.currentTime);
+      this.ventLfo.connect(this.ventLfoGain);
+      this.ventLfoGain.connect(this.humGain.gain);
+      this.ventLfo.start();
     } catch {
       // Restricted browser environment
     }
@@ -110,6 +124,7 @@ export class HauntedReceiverAudio {
     }
     const now = this.ctx.currentTime;
     if (muted) {
+      this.stopTransmissionFragment();
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setValueAtTime(0, now);
     } else {
@@ -230,8 +245,97 @@ export class HauntedReceiverAudio {
     });
   }
 
+  /**
+   * User-initiated distant L-07 standby carrier voice-cadence & Morse echo (~3.1s).
+   * Strictly bounded gain; immediately stoppable via stopTransmissionFragment() or mute.
+   */
+  public playTransmissionFragment(onDone?: () => void) {
+    if (!this.ctx || this.isMuted || !this.masterGain || this.ctx.state === 'closed') {
+      onDone?.();
+      return;
+    }
+    this.stopTransmissionFragment();
+
+    const base = this.ctx.currentTime + 0.04;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1080, base);
+    bp.Q.setValueAtTime(2.6, base);
+
+    const fragGain = this.ctx.createGain();
+    fragGain.gain.setValueAtTime(0.085, base);
+    bp.connect(fragGain);
+    fragGain.connect(this.masterGain);
+
+    // Subtle SSB-filtered carrier tones evoking distant watch cadence (· — · · | — — —)
+    const syllables = [
+      { off: 0.0, dur: 0.14, hz: 495 },
+      { off: 0.22, dur: 0.36, hz: 440 },
+      { off: 0.66, dur: 0.14, hz: 523 },
+      { off: 0.88, dur: 0.14, hz: 466 },
+      { off: 1.24, dur: 0.38, hz: 392 },
+      { off: 1.72, dur: 0.38, hz: 392 },
+      { off: 2.2, dur: 0.42, hz: 349 },
+    ];
+
+    for (const s of syllables) {
+      const osc = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(s.hz, base + s.off);
+      env.gain.setValueAtTime(0.0001, base + s.off);
+      env.gain.linearRampToValueAtTime(0.32, base + s.off + 0.025);
+      env.gain.exponentialRampToValueAtTime(0.0001, base + s.off + s.dur);
+      osc.connect(env);
+      env.connect(bp);
+      osc.start(base + s.off);
+      osc.stop(base + s.off + s.dur + 0.02);
+      this.activeFragmentNodes.push({
+        stop: () => {
+          try {
+            osc.stop();
+          } catch {}
+        },
+        disconnect: () => {
+          try {
+            osc.disconnect();
+            env.disconnect();
+          } catch {}
+        },
+      });
+    }
+
+    this.activeFragmentNodes.push({
+      stop: () => {},
+      disconnect: () => {
+        try {
+          bp.disconnect();
+          fragGain.disconnect();
+        } catch {}
+      },
+    });
+
+    this.fragmentTimeoutId = setTimeout(() => {
+      this.stopTransmissionFragment();
+      onDone?.();
+    }, 2850);
+  }
+
+  public stopTransmissionFragment() {
+    if (this.fragmentTimeoutId) {
+      clearTimeout(this.fragmentTimeoutId);
+      this.fragmentTimeoutId = null;
+    }
+    for (const n of this.activeFragmentNodes) {
+      n.stop();
+      n.disconnect();
+    }
+    this.activeFragmentNodes = [];
+  }
+
   public destroy() {
     this.isMuted = true;
+    this.stopTransmissionFragment();
     try {
       if (this.masterGain && this.ctx) {
         this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
@@ -249,6 +353,11 @@ export class HauntedReceiverAudio {
     try {
       this.staticSource?.stop();
       this.staticSource?.disconnect();
+    } catch {}
+    try {
+      this.ventLfo?.stop();
+      this.ventLfo?.disconnect();
+      this.ventLfoGain?.disconnect();
     } catch {}
     try {
       this.masterGain?.disconnect();
@@ -269,5 +378,7 @@ export class HauntedReceiverAudio {
     this.staticSource = null;
     this.staticFilter = null;
     this.staticGain = null;
+    this.ventLfo = null;
+    this.ventLfoGain = null;
   }
 }

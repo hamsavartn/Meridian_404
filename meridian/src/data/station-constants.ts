@@ -6,6 +6,8 @@
 
 import { IGRF_14_METADATA } from './igrf14-1994';
 
+export const CANONICAL_IMPOSSIBLE_WATCH_TIME = '02:17:04 UTC';
+
 export interface CanonicalStationSpec {
   id: string;
   code: string;

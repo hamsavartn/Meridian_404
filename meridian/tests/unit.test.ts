@@ -39,7 +39,11 @@ import {
   verifyPayloadIntegrity,
 } from '../src/lib/dspEngine';
 import { IGRF_14_METADATA } from '../src/data/igrf14-1994';
-import { CANONICAL_STATIONS, STATION_CANONICAL_METRICS } from '../src/data/station-constants';
+import {
+  CANONICAL_IMPOSSIBLE_WATCH_TIME,
+  CANONICAL_STATIONS,
+  STATION_CANONICAL_METRICS,
+} from '../src/data/station-constants';
 import { RECEIVER_SUBASSEMBLIES } from '../src/lib/anatomySpecs';
 import { DICTIONARIES } from '../src/locales';
 import { ARCHIVE_RECORDS } from '../src/data/archive-records';
@@ -596,5 +600,79 @@ test('FILE 04-A Geography & Microsite Trilingual Parity: inland 51.40N 2.10W & z
   assert.ok(!archiveRoute.keywords.includes('spool'));
   assert.ok(!archiveRoute.keywords.includes('tape'));
 });
+
+test('Haunted Addendum: Canonical impossible timestamp 02:17:04 UTC matches across URL parser & final watch log', () => {
+  assert.equal(CANONICAL_IMPOSSIBLE_WATCH_TIME, '02:17:04 UTC');
+  const recA = buildTransmissionRecord('/meridian/phantom-probe-a');
+  const recB = buildTransmissionRecord('/archive/lost-tape-sector');
+  assert.ok(recA.watchEpoch.includes('02:17:04 UTC'), `Expected 02:17:04 UTC in ${recA.watchEpoch}`);
+  assert.ok(recB.watchEpoch.includes('02:17:04 UTC'), `Expected 02:17:04 UTC in ${recB.watchEpoch}`);
+
+  const closingNote = FIELD_NOTES.find((n) => n.slug === 'final-log-station-closing');
+  assert.ok(closingNote, 'Missing final-log-station-closing field note');
+  assert.equal(closingNote.date, '1994-03-12 02:17:04 UTC');
+});
+
+test('Haunted Addendum: Uncanny states remain strictly decoupled from DSP telemetry and reset cleanly', () => {
+  const base = createInitialReceiverState('/haunted-dsp-decouple');
+  const readTelemetry = (s: typeof base) =>
+    computeSignalTelemetry(s.tunerMHz, s.record.targetMHz, s.phase, s.gainLevel, {
+      fineOffsetKHz: s.fineOffsetKHz,
+      mode: s.mode,
+      targetMode: s.record.targetMode,
+      bandwidth: s.bandwidth,
+      difficulty: s.difficulty,
+      interferenceOffsetMHz: s.record.interferenceOffsetMHz,
+      afGain: s.afGainLevel,
+      seedHash: s.record.accession,
+      payloadText: `${s.record.accession}|${s.record.requestedPath}|${s.record.targetMHz.toFixed(3)}`,
+    });
+
+  const baselineTelemetry = readTelemetry(base);
+
+  let next = receiverReducer(base, { type: 'TRIGGER_RECORDER_ANOMALY' });
+  next = receiverReducer(next, { type: 'SET_REFLECTION_STATE', state: 'examined' });
+  next = receiverReducer(next, { type: 'UNLOCK_PHANTOM_TRACE' });
+  assert.equal(next.recorderAnomalyTriggered, true);
+  assert.equal(next.reflectionState, 'examined');
+  assert.equal(next.phantomTraceUnlocked, true);
+
+  const uncannyTelemetry = readTelemetry(next);
+  assert.equal(uncannyTelemetry.snrDb, baselineTelemetry.snrDb);
+  assert.equal(uncannyTelemetry.deltaMHz, baselineTelemetry.deltaMHz);
+  assert.equal(uncannyTelemetry.crcHex, baselineTelemetry.crcHex);
+
+  const reset = receiverReducer(next, { type: 'RESET' });
+  assert.equal(reset.recorderAnomalyTriggered, false);
+  assert.equal(reset.reflectionState, 'hidden');
+  assert.equal(reset.phantomTraceUnlocked, false);
+});
+
+test('Haunted Addendum: 100% Trilingual parity across EN, தமிழ் & हिन्दी for haunted cues & 6 chapters', () => {
+  const keys = Object.keys(DICTIONARIES.en.notFound.haunted) as Array<
+    keyof typeof DICTIONARIES.en.notFound.haunted
+  >;
+  const chapterKeys = Object.keys(DICTIONARIES.en.notFound.haunted.chapters) as Array<
+    keyof typeof DICTIONARIES.en.notFound.haunted.chapters
+  >;
+
+  for (const loc of ['en', 'ta', 'hi'] as const) {
+    const haunted = DICTIONARIES[loc].notFound.haunted;
+    for (const k of keys) {
+      if (k === 'chapters') continue;
+      assert.ok(String(haunted[k]).trim().length > 0, `Missing haunted.${k} in ${loc}`);
+    }
+    for (const ck of chapterKeys) {
+      assert.ok(
+        haunted.chapters[ck].trim().length > 0,
+        `Missing haunted.chapters.${ck} in ${loc}`
+      );
+    }
+  }
+
+  assert.match(DICTIONARIES.ta.notFound.haunted.chapters.ch1Title, /[\u0B80-\u0BFF]/);
+  assert.match(DICTIONARIES.hi.notFound.haunted.chapters.ch1Title, /[\u0900-\u097F]/);
+});
+
 
 

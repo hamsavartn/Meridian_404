@@ -39,6 +39,9 @@ export function createInitialReceiverState(pathname: string): ReceiverState {
     secretRevealed: false,
     hintVisible: false,
     arrivalComplete: false,
+    recorderAnomalyTriggered: false,
+    phantomTraceUnlocked: false,
+    reflectionState: 'hidden',
     achievements: [],
     record,
   };
@@ -73,6 +76,15 @@ export function receiverReducer(state: ReceiverState, action: ReceiverAction): R
 
     case 'COMPLETE_ARRIVAL':
       return { ...state, arrivalComplete: true };
+
+    case 'TRIGGER_RECORDER_ANOMALY':
+      return { ...state, recorderAnomalyTriggered: true };
+
+    case 'UNLOCK_PHANTOM_TRACE':
+      return { ...state, phantomTraceUnlocked: true };
+
+    case 'SET_REFLECTION_STATE':
+      return { ...state, reflectionState: action.state };
 
     case 'START_SWEEP': {
       return {
@@ -109,6 +121,10 @@ export function receiverReducer(state: ReceiverState, action: ReceiverAction): R
         tunerMHz: settledMHz,
         sweepProgress: 100,
         phase: nextPhase,
+        recorderAnomalyTriggered:
+          state.recorderAnomalyTriggered || nextPhase === 'NEAR_LOCK' || nextPhase === 'LOCKED',
+        phantomTraceUnlocked:
+          state.phantomTraceUnlocked || nextPhase === 'NEAR_LOCK' || nextPhase === 'LOCKED',
         achievements:
           nextPhase === 'NEAR_LOCK' || nextPhase === 'LOCKED'
             ? addAchievement(state.achievements, 'CARRIER_ACQUIRED')
@@ -159,6 +175,10 @@ export function receiverReducer(state: ReceiverState, action: ReceiverAction): R
         arrivalComplete: true,
         tunerMHz: nextMHz,
         phase: nextPhase,
+        recorderAnomalyTriggered:
+          state.recorderAnomalyTriggered || nextPhase === 'CARRIER_DETECTED' || nextPhase === 'NEAR_LOCK',
+        phantomTraceUnlocked:
+          state.phantomTraceUnlocked || nextPhase === 'NEAR_LOCK' || nextPhase === 'LOCKED',
         decodeProgress: nextPhase === 'IDLE_STATIC' ? 0 : state.decodeProgress,
         achievements: nextBadges,
       };
@@ -195,6 +215,9 @@ export function receiverReducer(state: ReceiverState, action: ReceiverAction): R
         sweepProgress: 100,
         tunerMHz: state.record.targetMHz,
         fineOffsetKHz: 0,
+        recorderAnomalyTriggered: true,
+        phantomTraceUnlocked: true,
+        reflectionState: state.reflectionState === 'hidden' ? 'glimpse' : state.reflectionState,
         achievements: addAchievement(state.achievements, 'CARRIER_ACQUIRED'),
       };
     }
@@ -259,6 +282,8 @@ export function receiverReducer(state: ReceiverState, action: ReceiverAction): R
         ...state,
         phase: 'SECRET_REVEALED',
         secretRevealed: true,
+        phantomTraceUnlocked: true,
+        reflectionState: 'examined',
         achievements: addAchievement(state.achievements, 'HIDDEN_BEACON'),
       };
     }

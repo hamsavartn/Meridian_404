@@ -1,0 +1,24 @@
+# Story Bible — MERIDIAN Listening Station 07 (Fictional)
+
+- **Official Hackathon World:** `FILE 04-A — Haunted ("The Last Transmission")`
+- **Institution:** MERIDIAN Research Observatory · Atmospheric Radio & Geomagnetic Listening Division.
+- **Station:** Listening Station 07 (fictional subterranean limestone redoubt in southwest England, `51.40°N, 2.10°W`, ~34 km east of Bristol).
+- **Operational Era:** Established October 1979; Solid-State R-07A Receiver overhaul 1991; manual night-watch stand-down `1994`.
+- **Canonical IGRF-14 Degree-10 Reference Baselines (`meridian/src/data/station-constants.ts`):**
+  - **Epoch 1979.0 Commissioning Reference:** Horizontal $H = 18,904.9\text{ nT}$, Vertical $Z = 43,914.9\text{ nT}$, Total Intensity $F = 47,811.2\text{ nT}$ (~`47,811 nT`), Inclination $I = 66.71^\circ$, Declination $D = -7.11^\circ$.
+  - **Epoch 1994.0 Stand-Down Reference:** Horizontal $H = 19,014.3\text{ nT}$, Vertical $Z = 44,110.1\text{ nT}$, Total Intensity $F = 48,033.8\text{ nT}$ (~`48,034 nT`), Inclination $I = 66.68^\circ$, Declination $D = -4.99^\circ$.
+  - **Simulated March 1992 Vault Anomaly (`MRO-ARC-1992-03B`):** Simulated flux drop to `47,862 nT` paired with a fictional `14.2 Hz` ELF coil transient (outside genuine geomagnetic `Pc1–Pc5` bands `2 mHz–5 Hz`).
+- **Hardware Identity (`R-07A` Solid-State Shortwave Receiver — ZERO Vacuum Tubes):**
+  - Late-1980s solid-state dual-conversion shortwave communications receiver (`meridian-receiver-07a.glb`), comprising `10` distinct subassemblies: Outer Blackout Steel Housing (`asm_01`), Front Anodized Faceplate & Dial (`asm_02`), Mechanical Reduction Drive & Air-Variable Capacitor (`asm_03`), Antenna SO-239 & Preselector Balun (`asm_04`), JFET RF Front-End Compartment (`asm_05`), PLL Local Oscillator & Diode-Ring Mixer (`asm_06`), `10.7 MHz / 455 kHz` Crystal IF Filter Bank (`asm_07`), Product Detector / BFO / AGC Board (`asm_08`), Class-AB Solid-State Audio Amp & Loudspeaker (`asm_09`), and Linear Mains Power Transformer & Shielded Harness (`asm_10`).
+- **Simulated Shortwave Listening Band (`404` Experience, EN / தமிழ் / हिन्दी):**
+  - Synthetic band: `17.400 – 19.800 MHz` (distinct from organizer sample frequencies such as `40.4 MHz`).
+  - Target carrier notch (`18.120 – 19.480 MHz` in `5 kHz` steps) etched as a worn hairline notch on the backlit glass dial, deterministically derived from any missing URL pathname via 10-hex FNV-1a accession (`MRO-404-XXXXXXXXXX`), assigned a modulation mode (`USB`/`LSB`/`CW`), adjacent interference offset, and one of three localization-matched operator dossiers.
+- **Canonical Personnel (Fictional):**
+  - *Dr. Arthur Birkenfeld* (1979–1986) — Commissioning Director; anchored 1979 IGRF-14 commissioning constants (`F = 47,811 nT`).
+  - *M. Okafor* (1987) — Subsurface borehole sonde survey; logged bedrock resonance lens.
+  - *R. Vashti* (1989) — Documented the March 1989 severe solar storm (`Kp = 9` planetary vs BGS Hartland/Lerwick context).
+  - *S. Halvorsen* (1991) — Chief Maintenance Engineer; aligned the R-07A JFET RF bay, `455 kHz` crystal IF filters, and etched dial notch.
+  - *C. Lorne* (1992) — Senior Night Observer; logged the 14 Mar 1992 `02:41 UTC` silent-carrier drop and `14.2 Hz` coil transient.
+  - *J. Whitmore* (1994) — Last manual watch operator; left R-07A standby carrier illuminated at `1994.0` stand-down.
+- **Optional Secret Discovery:** Clicking `[+] INSPECT SUB-CARRIER BEACON PATTERN` after locking and decoding reveals Morse cadence `· — · ·   |   — — —   |   · · — — —` decoding to: `Sub-carrier station ID: "L-07 // Watching in quiet. The road home is open at /."`
+- **Real-World Grounding:** Distinguishes genuine BGS observatories (`HAD`, `LER`), NOAA NCEI IGRF-14 Degree-10 spherical harmonics, Shue et al. (1998) empirical magnetopause profiles, ISGI planetary `Kp` vs local `K`, Natural Earth `110m` Public Domain coastlines, and energy-conserving Boris Lorentz trajectories from fictional Station 07 records.

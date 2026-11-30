@@ -475,11 +475,11 @@ export function ReceiverAnatomyTab({
         </nav>
       </div>
 
-      {/* Main Split Staging: Left GSAP-Pinned Desktop / Sticky Mobile 3D Viewport + Right Scroll Chapters */}
+      {/* Main Split Staging: Left GSAP-Pinned Desktop / Stacked Mobile 3D Viewport + Right Scroll Chapters */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div
           ref={stickyViewportRef}
-          className="lg:col-span-6 sticky top-2 lg:static z-30 bg-[#0c0508] border-2 border-cabinet-ridge rounded-sm shadow-inset-panel overflow-hidden"
+          className="lg:col-span-6 relative lg:static z-20 bg-[#0c0508] border-2 border-cabinet-ridge rounded-sm shadow-inset-panel overflow-hidden"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#14090d] border-b border-cabinet-ridge/70 text-xs">
             <span className="font-bold text-bone-lettering truncate max-w-[60%]">

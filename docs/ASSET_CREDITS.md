@@ -6,7 +6,8 @@ All 3D hardware assemblies (`meridian-receiver-07a.blend` & `meridian-receiver-0
 
 - `public/graphics/station-07-insignia.svg` — Station 07 geometric crosshair & compass crest (`#12090c`, `#f1e6d6`, `#ff5c61`, `#9dff7a`).
 - `public/graphics/station-07-atmosphere.svg` — Southwest England inland limestone ridge, rhombic HF truss antenna, crossed-loop DF array & dusk bunker watch-bay atmosphere.
-- `public/graphics/r07a-dial-plate.svg` — Calibrated `17.400 – 19.800 MHz` shortwave frequency rail plate with worn carrier notch tick marks.
+- `public/graphics/listening-room-depth.svg` — Multi-plane subterranean observation aperture, Wiltshire limestone ridge silhouettes, distant mast truss, desk clipboard log & headphone cable paired with procedural `HauntedEnvironmentLayer` mist/beacon/reflection rendering.
+- `public/graphics/r07a-dial-plate.svg` — Calibrated `17.400 – 19.800 MHz` shortwave frequency rail plate with worn smooth carrier-notch polish halo, glass specular bevel & hairline ticks.
 - `public/graphics/receiver-r07a-fallback.svg` — Accessible vector elevation schematic displayed prior to GLB hydration or under WebGL/reduced-motion fallbacks.
 - `public/graphics/rf-superhet-schematic.svg` — R-07A dual-conversion superheterodyne signal path (`10.7 MHz` IF1 → `455 kHz` IF2 → `CRC-16/CCITT` & RDF loop triangulation) displayed in `/observatory`.
 

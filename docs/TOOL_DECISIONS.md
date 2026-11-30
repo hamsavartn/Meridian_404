@@ -1,0 +1,17 @@
+# Tool, Dependency & License Decisions — Project MERIDIAN (`V3 Revision`)
+
+**Last Reviewed:** 2026-11-30 IST  
+**Controlling Directive:** `Execution Contract V3 (FILE 04-A: The Last Transmission)` — **supersedes prior GSAP / Lenis / shadcn / React Bits declines** while enforcing single-RAF scheduling, strict one-owner animation separation, and license transparency.
+
+| Candidate | Version / Source | License | Decision | Role in MERIDIAN V3 |
+|---|---|---|---|---|
+| **Next.js + React + Tailwind v4** | `next@16.4.6`, `react@19.3.0`, `tailwindcss@4.3.3` | MIT | **Keep (Authoritative)** | App Router non-streaming `not-found.tsx` + `[slug]` `dynamicParams = false` guarantees true HTTP `404` on `GET` & `HEAD`. |
+| **Three.js + R3F + Drei** | `three@0.187.0`, `@react-three/fiber@9.8.2`, `@react-three/drei@10.7.9` | MIT | **Keep (`ssr: false`)** | Powers Blender-authored `meridian-receiver-07a.glb` (`RadioReceiver3D.tsx`) & NOAA IGRF-14 + Boris magnetosphere (`GlobeScene.tsx`). |
+| **GSAP + `@gsap/react`** | Install compatible `gsap` + `@gsap/react` (`ScrollTrigger`, `useGSAP`) | GSAP Standard ("No Charge" license per greensock/GSAP) | **Install & Use (Anatomy Scroll)** | **Sole owner** of the 10-stage scroll-scrubbed exploded 3D `RadioReceiver3D` anatomy timeline (`ReceiverAnatomyTab.tsx`, pinned desktop, reversible `REASSEMBLE`, `useGSAP` cleanup). |
+| **Lenis Smooth Scroll** | Install `lenis` (`lenis/react`) | MIT | **Install & Use (Site Scroll)** | **Single global instance** ticked inside `gsap.ticker` (`lagSmoothing(0)`) forwarding scroll to `ScrollTrigger.update`; bypassed automatically under `prefers-reduced-motion: reduce`; native `PageUp`/`PageDown`/`Home`/`End` untouched. |
+| **Framer Motion** | `framer-motion@14.14.0` (existing `package.json`) | MIT | **Keep (UI Choreography)** | Drives carrier-acquisition arrival (`<=1.5s`), tab switches, pushbuttons/knob springs, and decoded fragment reveals inside `<MotionConfig reducedMotion="user">`. **Zero overlap** with GSAP 3D transforms. |
+| **shadcn/ui** | `npx shadcn@latest` CLI + Tailwind v4 `components.json` (`Tabs`, `Slider`, `Switch`, `Tooltip`) | MIT | **Initialize & Restyle** | Accessible Radix primitives restyled strictly to `#12090c` / `#f1e6d6` / `#ff5c61` / `#9dff7a` (`min-h-[44px]` touch/keyboard compliance). |
+| **React Bits (Restrained)** | `DavidHDev/react-bits` (adapted subset: deciphered text reveal + tactical surface grain/magnet) | MIT + Commons Clause v1.0 | **Adapt 1–2 Effects w/ Attribution** | Strictly visual/tactical accent (decoded transmission reveal + subtle grain atmosphere) under `#12090c` palette, credited in `docs/ASSET_CREDITS.md` per license terms. |
+| **Original SVG Graphic Asset Pack** | `meridian/public/graphics/*.svg` | CC0 / Original Sprint Work | **Create & Integrate** | Station 07 insignia badge, rain/limestone-ridge night listening bay backdrop, calibrated dial scale SVG plate, and RF/loop-antenna schematics. |
+| **Web Audio API (`StationAudioProvider`)** | Browser native Web Audio API | Web Standard | **Keep (`<=0.16` gain)** | Single shared `AudioContext`, silent by default (`SOUND: OFF`), exposed in global nav AND 404 top header, muted immediately on `document.hidden`. |
+| **Complex DSP + IGRF-14 Kernel** | Custom TypeScript (`dspEngine.ts`, `magnetospherePhysics.ts`) | MIT / NOAA Public Domain | **Keep & Extend (RDF)** | `24 kHz` IQ FFT + FIR crystal IF filters + CRC-16 + optional loop-antenna RDF bearing; NOAA IGRF-14 Degree-10 + RK4 + Shue (1998) + Boris pusher. |

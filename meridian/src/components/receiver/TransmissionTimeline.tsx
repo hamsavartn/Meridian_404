@@ -172,7 +172,7 @@ export function TransmissionTimeline({ record, telemetry, phase }: TransmissionT
               </div>
 
               <p
-                className={`text-xs sm:text-sm leading-relaxed font-mono text-pretty ${
+                className={`text-xs sm:text-sm leading-relaxed font-mono text-pretty max-w-[66ch] ${
                   isUnlocked ? 'text-bone-lettering' : 'text-bone-muted/85'
                 }`}
               >

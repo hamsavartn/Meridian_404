@@ -7,7 +7,7 @@
 **MERIDIAN Listening Station 07** is a fictional geomagnetic & shortwave listening observatory microsite pairing a Blender-authored 3D solid-state communications receiver HTTP 404 experience with an authentic **NOAA NCEI IGRF-14 Degree-10**, **RK4 Field-Line**, **Shue (1998) Magnetopause**, and **Adaptive Boris Pusher** Magnetosphere Physics Laboratory.
 
 When a visitor requests any unindexed URL—shallow, nested, fuzz-encoded, or unknown dynamic `[slug]`—Next.js App Router returns a **genuine HTTP 404** document presenting the three-tab **Listening Station 07 Console**:
-1. **`SIGNAL TUNING`** — Blender `5.2.2` solid-state **R-07A** receiver (`17.400 – 19.800 MHz`) framed cleanly via `Box3` pinhole sizing (`RESET`/`FRONT`/`SIDE`/`REAR`/`FOCUS BAY`), coarse flywheel + fine kHz vernier, `USB`/`LSB`/`CW`/`AM` demodulation, `6 kHz`/`2.4 kHz`/`500 Hz` crystal IF filter selectivity, **Crossed-Loop RDF Null Bearing simulation**, `ASSISTED`/`STANDARD`/`EXPERT` difficulty, AGC & clipping alerts, `CRC-16/CCITT` frame checks, the interactive 6-stage **RF Digital Twin (`SignalChainTwin`)** with live Pre-IF vs Post-IF Radix-2 FFT traces, silent-by-default global Web Audio synthesis, and immediate `← RETURN HOME (/)`.
+1. **`SIGNAL TUNING`** — Subterranean `HauntedEnvironmentLayer` bunker aperture & procedural mist/beacon/dust canvas paired with Blender `5.2.2` solid-state **R-07A** receiver (`17.400 – 19.800 MHz`), `Box3` pinhole sizing (`RESET`/`FRONT`/`SIDE`/`REAR`/`FOCUS BAY`), coarse flywheel (`820ms` red after-image needle near worn notch) + fine kHz vernier, `USB`/`LSB`/`CW`/`AM` demodulation, `6 kHz`/`2.4 kHz`/`500 Hz` crystal IF filter selectivity, **Crossed-Loop RDF Null Bearing**, `ASSISTED`/`STANDARD`/`EXPERT` difficulty, AGC & clipping alerts, `CRC-16/CCITT` frame checks, 6-stage **RF Digital Twin (`SignalChainTwin`)**, 6-chapter continuous scrolling investigation, silent-by-default global Web Audio synthesis + `[▶ PLAY TRANSMISSION]`, and immediate `← RETURN HOME (/)`.
 2. **`RECEIVER ANATOMY`** — Sticky 3D viewport driven cleanly by **GSAP `ScrollTrigger` (`@gsap/react`)** layered onto single-RAF **Lenis** smooth scroll (`SmoothScrollProvider`), interactive 10-stage progress rail (`shadcn/ui` `Tooltip`), and accessible stage controls through all **10 internal solid-state subassemblies** (`ENGINEERING PRINCIPLE`, `DESIGN PARAMETER (MODELLED)`, `FAULT SIGNATURE`, `LAB INSPECTION`, `ISOLATE PART`, `REASSEMBLE RECEIVER`, keyboard-accessible SVG fallback), cross-linked directly from the Digital Twin stages.
 3. **`FINAL TRANSMISSION`** — Continuous flow Radix-2 FFT waterfall spectrogram & time-domain demodulator oscilloscope (`SignalWaterfall`), interactive 5-stage intercept timeline, **React Bits `DecryptedText`** broadcast reveal, operator night-watch log, deterministic accession dossier (`MRO-404-XXXXXXXXXX` with `CRC-16/CCITT` verified status), hidden sub-carrier Morse pattern, and explainable verified route recovery.
 
@@ -36,7 +36,7 @@ npm run dev       # Development server on http://localhost:3000
 ```bash
 npx tsc --noEmit  # Full TypeScript validation
 npm run lint      # ESLint (0 errors)
-npm test          # 17 unit, physics, DSP/FFT/CRC-16, trilingual parity & FILE 04-A geography tests
+npm test          # 20 unit, physics, DSP/FFT/CRC-16, Haunted decoupling, trilingual parity & FILE 04-A geography tests
 npm run build     # Next.js 16 production build
 ```
 

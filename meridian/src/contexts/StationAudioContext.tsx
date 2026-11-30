@@ -33,6 +33,9 @@ export interface StationAudioContextValue {
   playTuningTick: () => void;
   playLockTone: () => void;
   playRecoveryConfirm: () => void;
+  isPlayingTransmission: boolean;
+  playTransmissionPreview: () => void;
+  stopTransmissionPreview: () => void;
 }
 
 const emptySubscribe = () => () => {};
@@ -57,6 +60,9 @@ const DEFAULT_AUDIO_CONTEXT: StationAudioContextValue = {
   playTuningTick: () => {},
   playLockTone: () => {},
   playRecoveryConfirm: () => {},
+  isPlayingTransmission: false,
+  playTransmissionPreview: () => {},
+  stopTransmissionPreview: () => {},
 };
 
 const StationAudioContext = createContext<StationAudioContextValue>(DEFAULT_AUDIO_CONTEXT);
@@ -70,6 +76,7 @@ const StationAudioContext = createContext<StationAudioContextValue>(DEFAULT_AUDI
 export function StationAudioProvider({ children }: { children: React.ReactNode }) {
   const synthRef = useRef<HauntedReceiverAudio | null>(null);
   const [isAudioEnabled, setIsAudioEnabled] = useState(false);
+  const [isPlayingTransmission, setIsPlayingTransmission] = useState(false);
   const [scene, setSceneState] = useState<AudioSceneMode>('idle');
   const [afGainLevel, setAfGainLevel] = useState(0.72);
   const audioSupported = useSyncExternalStore(emptySubscribe, checkAudioSupport, () => true);
@@ -97,7 +104,9 @@ export function StationAudioProvider({ children }: { children: React.ReactNode }
 
   const muteImmediately = useCallback(() => {
     setIsAudioEnabled(false);
+    setIsPlayingTransmission(false);
     if (synthRef.current) {
+      synthRef.current.stopTransmissionFragment();
       synthRef.current.setMuted(true, afGainLevel);
     }
   }, [afGainLevel]);
@@ -105,14 +114,16 @@ export function StationAudioProvider({ children }: { children: React.ReactNode }
   // Tab hidden: silence immediately and require explicit click again on return (zero unexpected autoplay)
   useEffect(() => {
     const onVisibility = () => {
-      if (document.hidden && isAudioEnabled) {
+      if (document.hidden && (isAudioEnabled || isPlayingTransmission)) {
         setIsAudioEnabled(false);
+        setIsPlayingTransmission(false);
+        synthRef.current?.stopTransmissionFragment();
         synthRef.current?.setMuted(true, afGainLevel);
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [isAudioEnabled, afGainLevel]);
+  }, [isAudioEnabled, isPlayingTransmission, afGainLevel]);
 
   const toggleFromUserGesture = useCallback(() => {
     if (typeof window === 'undefined' || !audioSupported) return;
@@ -123,6 +134,8 @@ export function StationAudioProvider({ children }: { children: React.ReactNode }
         synth.init();
         synth.setMuted(false, afGainLevel, scene);
       } else {
+        setIsPlayingTransmission(false);
+        synth.stopTransmissionFragment();
         synth.setMuted(true, afGainLevel, scene);
       }
       return next;
@@ -174,6 +187,23 @@ export function StationAudioProvider({ children }: { children: React.ReactNode }
     if (synthRef.current && isAudioEnabled) synthRef.current.playBroadcastConfirm();
   }, [isAudioEnabled]);
 
+  const playTransmissionPreview = useCallback(() => {
+    if (typeof window === 'undefined' || !audioSupported) return;
+    const synth = getOrCreateSynth();
+    synth.init();
+    synth.setMuted(false, afGainLevel, scene);
+    setIsAudioEnabled(true);
+    setIsPlayingTransmission(true);
+    synth.playTransmissionFragment(() => {
+      setIsPlayingTransmission(false);
+    });
+  }, [audioSupported, getOrCreateSynth, afGainLevel, scene]);
+
+  const stopTransmissionPreview = useCallback(() => {
+    synthRef.current?.stopTransmissionFragment();
+    setIsPlayingTransmission(false);
+  }, []);
+
   const value = useMemo<StationAudioContextValue>(
     () => ({
       isAudioEnabled,
@@ -189,6 +219,9 @@ export function StationAudioProvider({ children }: { children: React.ReactNode }
       playTuningTick,
       playLockTone,
       playRecoveryConfirm,
+      isPlayingTransmission,
+      playTransmissionPreview,
+      stopTransmissionPreview,
     }),
     [
       isAudioEnabled,
@@ -203,6 +236,9 @@ export function StationAudioProvider({ children }: { children: React.ReactNode }
       playTuningTick,
       playLockTone,
       playRecoveryConfirm,
+      isPlayingTransmission,
+      playTransmissionPreview,
+      stopTransmissionPreview,
     ]
   );
 

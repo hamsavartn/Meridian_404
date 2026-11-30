@@ -4,6 +4,7 @@
 // ============================================================
 
 import type { ModulationMode, TransmissionFragment, TransmissionRecord } from '@/types/meridian';
+import { CANONICAL_IMPOSSIBLE_WATCH_TIME } from '@/data/station-constants';
 import { getSuggestion } from './routeSuggestions';
 
 /** Deterministic 10-char hex fingerprint (40-bit dual-pass FNV-1a) from input string. */
@@ -100,10 +101,7 @@ export function buildTransmissionRecord(pathname: string): TransmissionRecord {
   const year = seededInclusiveInt(seed, 'yr', 1979, 1994);
   const month = String(seededInclusiveInt(seed, 'mo', 1, 12)).padStart(2, '0');
   const day = String(seededInclusiveInt(seed, 'dy', 1, 28)).padStart(2, '0');
-  const hh = String(seededInclusiveInt(seed, 'hh', 0, 23)).padStart(2, '0');
-  const mm = String(seededInclusiveInt(seed, 'mn', 0, 59)).padStart(2, '0');
-  const ss = String(seededInclusiveInt(seed, 'ss', 0, 59)).padStart(2, '0');
-  const watchEpoch = `${year}-${month}-${day} ${hh}:${mm}:${ss} UTC`;
+  const watchEpoch = `${year}-${month}-${day} ${CANONICAL_IMPOSSIBLE_WATCH_TIME}`;
 
   const opIdx = seededInclusiveInt(seed, 'op', 0, OPERATORS.length - 1);
   const seedVariant = seededInclusiveInt(seed, 'msg', 0, BROADCAST_CORES.length - 1) as 0 | 1 | 2;

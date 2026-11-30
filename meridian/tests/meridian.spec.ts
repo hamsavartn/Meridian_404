@@ -97,7 +97,7 @@ test.describe('MERIDIAN FILE 04-A Containment, Global Audio, Digital Twin, IGRF-
     expect(findCarrierBox).not.toBeNull();
     expect((findCarrierBox?.y ?? 9999) + (findCarrierBox?.height ?? 0)).toBeLessThanOrEqual(900);
 
-    const skipBtn = page.getByRole('button', { name: /SKIP ACQUISITION/i });
+    const skipBtn = page.getByRole('button', { name: /SKIP .*ACQUISITION/i });
     try {
       if (await skipBtn.isVisible()) {
         await skipBtn.click({ timeout: 900 });
@@ -388,7 +388,7 @@ test.describe('MERIDIAN FILE 04-A Containment, Global Audio, Digital Twin, IGRF-
     // Under reducedMotion: 'reduce', arrival banner bypasses immediately and shows 404 console right away
     const res = await page.goto('/meridian-missing-record');
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole('button', { name: /SKIP ACQUISITION/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /SKIP .*ACQUISITION/i })).toHaveCount(0);
 
     for (const langBtn of [/^EN/, /தமிழ்/, /हिन्दी/]) {
       await page.getByRole('button', { name: langBtn }).click();
@@ -446,6 +446,7 @@ test.describe('MERIDIAN FILE 04-A Containment, Global Audio, Digital Twin, IGRF-
     for (const asset of [
       '/graphics/station-07-insignia.svg',
       '/graphics/station-07-atmosphere.svg',
+      '/graphics/listening-room-depth.svg',
       '/graphics/r07a-dial-plate.svg',
       '/graphics/receiver-r07a-fallback.svg',
       '/graphics/rf-superhet-schematic.svg',
@@ -517,5 +518,96 @@ test.describe('MERIDIAN FILE 04-A Containment, Global Audio, Digital Twin, IGRF-
         expect(overflow, `Overflow at ${vp.width}x${vp.height} on ${route}`).toBe(false);
       }
     }
+  });
+
+  test('Haunted Addendum E2E: Environmental Canvas, 6-Chapter Flow, Recorder Anomaly, Reflection Toggle, Phantom Trace & Audio Preview', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        const text = msg.text();
+        if (!text.includes('the server responded with a status of 404 (Not Found)')) {
+          consoleErrors.push(text);
+        }
+      }
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const res = await page.goto('/archive/field-data/sector-404');
+    expect(res?.status()).toBe(404);
+
+    // Environmental atmosphere canvas + layered aperture mount cleanly and resize to viewport
+    const envCanvas = page.locator('[data-testid="haunted-environment-canvas"]');
+    await expect(envCanvas).toBeVisible();
+    await expect
+      .poll(async () =>
+        envCanvas.evaluate((el) => {
+          const c = el as HTMLCanvasElement;
+          return { width: c.width, height: c.height };
+        })
+      )
+      .toEqual(expect.objectContaining({ width: expect.any(Number), height: expect.any(Number) }));
+    await expect
+      .poll(async () => envCanvas.evaluate((el) => (el as HTMLCanvasElement).width))
+      .toBeGreaterThanOrEqual(1360);
+    await expect
+      .poll(async () => envCanvas.evaluate((el) => (el as HTMLCanvasElement).height))
+      .toBeGreaterThanOrEqual(700);
+
+    // Check all 6 chapter anchors present on 404 console scroll flow
+    for (const id of [
+      'chapter-1-listening-room',
+      'chapter-2-carrier-search',
+      'chapter-3-quiet',
+      'chapter-4-receiver-remembers',
+      'chapter-5-transmission',
+      'chapter-6-way-back',
+    ]) {
+      await expect(page.getByTestId(id)).toBeAttached();
+    }
+
+    // Recorder anomaly & impossible timestamp 02:17:04 UTC materialize without manual prompt
+    const recAnomaly = page.getByTestId('recorder-anomaly-note');
+    await expect(recAnomaly).toBeVisible({ timeout: 6000 });
+    await expect(recAnomaly).toContainText('02:17:04 UTC');
+
+    // Optional operator reflection toggle updates live accessible text & reflection layer
+    const reflectionBtn = page.getByTestId('operator-reflection-toggle');
+    await reflectionBtn.click();
+    await expect(reflectionBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('haunted-reflection-silhouette')).toHaveAttribute(
+      'data-reflection-state',
+      'examined'
+    );
+
+    // Check duplicate input ID fix: RF gain & AF gain each resolve cleanly to distinct ids
+    const idCheck = await page.evaluate(() => {
+      const rf = document.getElementById('r07a-rf-gain');
+      const af = document.getElementById('r07a-af-gain');
+      const dupRfs = document.querySelectorAll('[id="r07a-rf-gain"]').length;
+      return { hasRf: !!rf, hasAf: !!af, dupRfs };
+    });
+    expect(idCheck).toEqual({ hasRf: true, hasAf: true, dupRfs: 1 });
+
+    // Recover carrier -> unlock hidden beacon -> activate phantom waterfall trace -> play transmission fragment -> mute cleanly
+    await page.getByRole('button', { name: '[FIND CARRIER]' }).click();
+    await expect(page.getByText(/FINAL BROADCAST CAPTURED · NIGHT WATCH TRANSCRIPT/i)).toBeVisible({
+      timeout: 8000,
+    });
+    await page.getByRole('button', { name: /\[\+\] INSPECT SUB-CARRIER BEACON PATTERN/i }).click();
+    await expect(page.getByTestId('phantom-trace-badge')).toBeVisible();
+
+    const playTxBtn = page.getByRole('button', { name: /PLAY TRANSMISSION/i });
+    await expect(playTxBtn).toBeVisible();
+    await playTxBtn.click();
+    await expect(page.getByRole('button', { name: /STOP TRANSMISSION/i })).toBeVisible();
+
+    // Global mute stops active fragment & sets __meridianAudioState to muted immediately
+    await page.getByRole('button', { name: /Mute all station audio/i }).first().click();
+    await expect.poll(async () => page.evaluate(() => window.__meridianAudioState?.())).toBe('muted');
+    await expect(page.getByRole('button', { name: /PLAY TRANSMISSION/i })).toBeVisible();
+
+    expect(consoleErrors).toEqual([]);
   });
 });

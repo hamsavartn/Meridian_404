@@ -261,6 +261,8 @@ export function ReceiverHeroBay({
   const [cameraPreset, setCameraPreset] = useState<CameraPresetId>('RESET');
   const [isVisible, setIsVisible] = useState(true);
   const [resetCamCount, setResetCamCount] = useState(0);
+  const [secondNeedleMHz, setSecondNeedleMHz] = useState<number | null>(null);
+  const secondNeedleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const targetNullAzimuth = React.useMemo(() => {
     const suffix = state.record.accession.slice(-4);
     const parsed = parseInt(suffix, 16);
@@ -276,8 +278,25 @@ export function ReceiverHeroBay({
       threshold: 0.05,
     });
     obs.observe(el);
-    return () => obs.disconnect();
+    return () => {
+      obs.disconnect();
+      if (secondNeedleTimerRef.current) clearTimeout(secondNeedleTimerRef.current);
+    };
   }, []);
+
+  const triggerTuneWithShadow = (nextMHz: number) => {
+    const prevMHz = state.tunerMHz;
+    onTuneWithTick(nextMHz);
+    if (!reducedMotion && Math.abs(nextMHz - state.record.targetMHz) <= 0.35 && Math.abs(nextMHz - prevMHz) >= 0.01) {
+      const lagMHz = Math.max(BAND_MIN_MHZ, Math.min(BAND_MAX_MHZ, nextMHz + (prevMHz < nextMHz ? -0.04 : 0.04)));
+      setSecondNeedleMHz(lagMHz);
+      if (secondNeedleTimerRef.current) clearTimeout(secondNeedleTimerRef.current);
+      secondNeedleTimerRef.current = setTimeout(() => {
+        setSecondNeedleMHz(null);
+        secondNeedleTimerRef.current = null;
+      }, 820);
+    }
+  };
 
   const show3D = viewMode === '3D' && webglSupported && !reducedMotion;
   const isBusy = state.phase === 'SWEEPING' || state.phase === 'FRAGMENT_RECOVERED';
@@ -287,11 +306,11 @@ export function ReceiverHeroBay({
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
       e.preventDefault();
       const step = e.shiftKey ? 0.1 : 0.025;
-      onTuneWithTick(state.tunerMHz + step);
+      triggerTuneWithShadow(state.tunerMHz + step);
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
       e.preventDefault();
       const step = e.shiftKey ? 0.1 : 0.025;
-      onTuneWithTick(state.tunerMHz - step);
+      triggerTuneWithShadow(state.tunerMHz - step);
     }
   };
 
@@ -303,6 +322,10 @@ export function ReceiverHeroBay({
     0,
     Math.min(100, ((state.record.targetMHz - BAND_MIN_MHZ) / (BAND_MAX_MHZ - BAND_MIN_MHZ)) * 100)
   );
+  const secondNeedlePct =
+    secondNeedleMHz !== null
+      ? Math.max(0, Math.min(100, ((secondNeedleMHz - BAND_MIN_MHZ) / (BAND_MAX_MHZ - BAND_MIN_MHZ)) * 100))
+      : null;
   const wheelAngleDeg = (trackPct / 100) * 720;
   const wheelDragRef = useRef<{ active: boolean; lastX: number; lastY: number }>({
     active: false,
@@ -379,6 +402,11 @@ export function ReceiverHeroBay({
           <span className="text-tuning-phosphor font-bold">
             {rx.qualityLabel}: {telemetry.receptionQuality}%
           </span>
+          {state.recorderAnomalyTriggered && (
+            <span className="px-1.5 py-0.5 rounded-[2px] border border-recording-ink/70 bg-[#260e12] text-recording-ink font-bold">
+              REC · {dict.notFound.haunted.watchTimeValue}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -480,6 +508,8 @@ export function ReceiverHeroBay({
               interferenceOffsetMHz={state.record.interferenceOffsetMHz}
               reducedMotion={reducedMotion}
               arriving={arriving}
+              recorderAnomalyActive={state.recorderAnomalyTriggered}
+              secondNeedleMHz={secondNeedleMHz}
               isVisible={isVisible}
               resetTrigger={resetCamCount}
               cameraPreset={cameraPreset}
@@ -495,15 +525,24 @@ export function ReceiverHeroBay({
           />
         )}
 
-        {/* Zero-CLS Non-Blocking Motion Carrier Sweep Choreography */}
+        {/* Zero-CLS Staged Signal-Acquisition Arrival Choreography (0-1.45s, non-blocking) */}
         {arriving && !reducedMotion && (
-          <motion.div
-            aria-hidden="true"
-            initial={{ x: '-30%', opacity: 0 }}
-            animate={{ x: '130%', opacity: [0, 0.85, 0.6, 0] }}
-            transition={{ duration: 1.05, ease: 'easeInOut' }}
-            className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-tuning-phosphor/20 to-transparent border-r border-tuning-phosphor/60"
-          />
+          <>
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0.72 }}
+              animate={{ opacity: 0 }}
+              transition={{ duration: 1.25, ease: 'easeOut' }}
+              className="pointer-events-none absolute inset-0 bg-[#070204]"
+            />
+            <motion.div
+              aria-hidden="true"
+              initial={{ x: '-30%', opacity: 0 }}
+              animate={{ x: '130%', opacity: [0, 0.9, 0.65, 0] }}
+              transition={{ duration: 1.2, delay: 0.12, ease: 'easeInOut' }}
+              className="pointer-events-none absolute inset-y-0 w-28 bg-gradient-to-r from-transparent via-recording-ink/20 to-transparent border-r border-tuning-phosphor/65"
+            />
+          </>
         )}
         {arriving && (
           <div
@@ -681,6 +720,14 @@ export function ReceiverHeroBay({
               style={{ left: `${notchPct}%` }}
               aria-hidden="true"
             />
+            {secondNeedlePct !== null && !reducedMotion && (
+              <div
+                data-testid="second-needle-afterimage"
+                aria-hidden="true"
+                className="absolute top-0.5 bottom-0.5 w-1 -ml-0.5 bg-recording-ink/55 pointer-events-none transition-all duration-700"
+                style={{ left: `${secondNeedlePct}%` }}
+              />
+            )}
             <div
               className={`absolute top-0 bottom-0 w-1 -ml-0.5 pointer-events-none ${
                 isLocked
@@ -691,13 +738,15 @@ export function ReceiverHeroBay({
               aria-hidden="true"
             />
             <input
+              id="r07a-tuner-range"
+              name="tunerMHz"
               type="range"
               min={BAND_MIN_MHZ}
               max={BAND_MAX_MHZ}
               step={0.005}
               value={state.tunerMHz}
               disabled={isBusy}
-              onChange={(e) => onTuneWithTick(parseFloat(e.target.value))}
+              onChange={(e) => triggerTuneWithShadow(parseFloat(e.target.value))}
               onKeyDown={handleSliderKeyDown}
               aria-label={rx.sliderAria}
               aria-valuemin={BAND_MIN_MHZ}
@@ -707,6 +756,9 @@ export function ReceiverHeroBay({
               className="w-full h-7 opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
             />
           </div>
+          {secondNeedlePct !== null && (
+            <div className="text-xs text-recording-ink/90">{dict.notFound.haunted.secondNeedleNote}</div>
+          )}
 
           {/* Flywheel + Frequency Step Buttons + Fine Vernier */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -745,7 +797,7 @@ export function ReceiverHeroBay({
                     key={btn.label}
                     type="button"
                     disabled={isBusy}
-                    onClick={() => onTuneWithTick(state.tunerMHz + btn.delta)}
+                    onClick={() => triggerTuneWithShadow(state.tunerMHz + btn.delta)}
                     className="min-h-[44px] px-3 py-1.5 rounded-[2px] border border-cabinet-ridge bg-[#1c0f14] text-bone-lettering text-xs font-bold hover:border-bone-lettering disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-tuning-phosphor"
                   >
                     {btn.label}
@@ -764,6 +816,8 @@ export function ReceiverHeroBay({
                 </strong>
               </span>
               <input
+                id="r07a-fine-vernier"
+                name="fineVernierKHz"
                 type="range"
                 min={FINE_MIN_KHZ}
                 max={FINE_MAX_KHZ}
@@ -956,6 +1010,8 @@ export function ReceiverHeroBay({
               <strong className="text-bone-lettering">{Math.round(state.gainLevel * 100)}%</strong>
             </span>
             <input
+              id="r07a-rf-gain"
+              name="rfGain"
               type="range"
               min={0.25}
               max={1}
@@ -973,6 +1029,8 @@ export function ReceiverHeroBay({
               <strong className="text-bone-lettering">{Math.round(state.afGainLevel * 100)}%</strong>
             </span>
             <input
+              id="r07a-af-gain"
+              name="afGain"
               type="range"
               min={0.2}
               max={1}
@@ -1027,6 +1085,7 @@ export function ReceiverHeroBay({
               <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[220px] max-w-md">
                 <div className="flex-1 min-w-[140px]">
                   <Slider
+                    name="rdfBearingDeg"
                     min={0}
                     max={359}
                     step={1}

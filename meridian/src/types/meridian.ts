@@ -18,6 +18,7 @@ export type IFBandwidth = 'WIDE_6KHZ' | 'MED_2_4KHZ' | 'NARROW_500HZ';
 export type DifficultyMode = 'ASSISTED' | 'STANDARD' | 'EXPERT';
 export type ReceiverTabId = 'tuning' | 'anatomy' | 'transmission';
 export type CameraPresetId = 'RESET' | 'FRONT' | 'SIDE' | 'REAR' | 'DETAIL';
+export type ReflectionState = 'hidden' | 'glimpse' | 'examined';
 
 export type AchievementId =
   | 'CARRIER_ACQUIRED'
@@ -119,6 +120,9 @@ export interface ReceiverState {
   secretRevealed: boolean;
   hintVisible: boolean;
   arrivalComplete: boolean;
+  recorderAnomalyTriggered: boolean;
+  phantomTraceUnlocked: boolean;
+  reflectionState: ReflectionState;
   achievements: AchievementId[];
   record: TransmissionRecord;
 }
@@ -126,6 +130,9 @@ export interface ReceiverState {
 export type ReceiverAction =
   | { type: 'SET_TAB'; tab: ReceiverTabId }
   | { type: 'COMPLETE_ARRIVAL' }
+  | { type: 'TRIGGER_RECORDER_ANOMALY' }
+  | { type: 'UNLOCK_PHANTOM_TRACE' }
+  | { type: 'SET_REFLECTION_STATE'; state: ReflectionState }
   | { type: 'START_SWEEP' }
   | { type: 'STEP_SWEEP'; tunerMHz: number; progress: number }
   | { type: 'SETTLE_SWEEP'; tunerMHz: number }

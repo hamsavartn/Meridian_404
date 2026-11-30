@@ -9,17 +9,25 @@ interface SignalWaterfallProps {
   telemetry: SignalTelemetry;
   bandwidth: IFBandwidth;
   reducedMotion: boolean;
+  phantomTraceActive?: boolean;
+  phantomLabel?: string;
 }
 
-export function SignalWaterfall({ telemetry, bandwidth, reducedMotion }: SignalWaterfallProps) {
+export function SignalWaterfall({
+  telemetry,
+  bandwidth,
+  reducedMotion,
+  phantomTraceActive = false,
+  phantomLabel,
+}: SignalWaterfallProps) {
   const { dict } = useLocale();
   const scopeRef = useRef<HTMLCanvasElement | null>(null);
   const waterfallRef = useRef<HTMLCanvasElement | null>(null);
 
-  const stateRef = useRef({ telemetry, bandwidth });
+  const stateRef = useRef({ telemetry, bandwidth, phantomTraceActive });
   useEffect(() => {
-    stateRef.current = { telemetry, bandwidth };
-  }, [telemetry, bandwidth]);
+    stateRef.current = { telemetry, bandwidth, phantomTraceActive };
+  }, [telemetry, bandwidth, phantomTraceActive]);
 
   const drawStaticRef = useRef<(() => void) | null>(null);
 
@@ -77,9 +85,20 @@ export function SignalWaterfall({ telemetry, bandwidth, reducedMotion }: SignalW
       if (reducedMotion) {
         for (let y = 0; y < h; y += 2) {
           renderLine(y, y * 0.15);
+          if (stateRef.current.phantomTraceActive) {
+            // Story-only secondary phantom echo ridge (~2.4 kHz offset; strictly non-DSP)
+            const ghostBin = Math.floor(bins * 0.6 + Math.sin(y * 0.04) * 2.5);
+            wCtx.fillStyle = 'rgba(255, 92, 97, 0.28)';
+            wCtx.fillRect(ghostBin * binW, y, Math.max(3, Math.ceil(binW * 1.4)), 2);
+          }
         }
       } else {
         renderLine(0, rowJitter);
+        if (stateRef.current.phantomTraceActive) {
+          const ghostBin = Math.floor(bins * 0.6 + Math.sin(rowJitter * 0.65) * 3.0);
+          wCtx.fillStyle = 'rgba(255, 92, 97, 0.34)';
+          wCtx.fillRect(ghostBin * binW, 0, Math.max(3, Math.ceil(binW * 1.4)), 2);
+        }
       }
     };
 
@@ -182,10 +201,17 @@ export function SignalWaterfall({ telemetry, bandwidth, reducedMotion }: SignalW
         <span className="font-bold text-bone-lettering uppercase tracking-wider">
           {dict.notFound.waterfall.title}
         </span>
-        <span className="text-bone-muted">
-          {dict.notFound.waterfall.carrierRidge}:{' '}
-          <strong className="text-tuning-phosphor">{telemetry.targetMHz.toFixed(3)} MHz</strong>
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          {phantomTraceActive && phantomLabel && (
+            <span data-testid="phantom-trace-badge" className="text-recording-ink font-bold">
+              {phantomLabel}
+            </span>
+          )}
+          <span className="text-bone-muted">
+            {dict.notFound.waterfall.carrierRidge}:{' '}
+            <strong className="text-tuning-phosphor">{telemetry.targetMHz.toFixed(3)} MHz</strong>
+          </span>
+        </div>
       </div>
 
       {/* Time-Domain Demodulated IF/AF Oscilloscope */}

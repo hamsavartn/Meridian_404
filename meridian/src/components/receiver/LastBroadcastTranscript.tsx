@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useLocale, formatTemplate } from '@/contexts/LocaleContext';
+import { useStationAudio } from '@/contexts/StationAudioContext';
 import { DecryptedText } from '@/components/fx/DecryptedText';
 import type { ReceiverPhase, SignalTelemetry, TransmissionRecord } from '@/types/meridian';
 
@@ -27,7 +28,10 @@ export function LastBroadcastTranscript({
   onReplay,
 }: LastBroadcastTranscriptProps) {
   const { dict } = useLocale();
+  const { isPlayingTransmission, playTransmissionPreview, stopTransmissionPreview, audioSupported } =
+    useStationAudio();
   const tx = dict.notFound.transmission;
+  const h = dict.notFound.haunted;
 
   const isComplete =
     phase === 'TRANSMISSION_COMPLETE' ||
@@ -121,11 +125,11 @@ export function LastBroadcastTranscript({
         <div className="text-xs uppercase font-bold tracking-wider text-bone-muted">
           {tx.sectionJournal}
         </div>
-        <p className="text-sm sm:text-base text-bone-lettering leading-relaxed max-w-[72ch]">
+        <p className="text-sm sm:text-base text-bone-lettering leading-relaxed max-w-[64ch]">
           <DecryptedText text={narrativeMessage} active={isDecoded} speedMs={24} />
         </p>
 
-        <blockquote className="py-3 border-y border-recording-ink/50 text-xs sm:text-sm text-dial-warm leading-relaxed">
+        <blockquote className="py-3 border-y border-recording-ink/50 text-xs sm:text-sm text-dial-warm leading-relaxed max-w-[66ch]">
           {operatorMargin}
         </blockquote>
         <div className="text-xs text-bone-muted">{tx.dossierDisclosure}</div>
@@ -174,6 +178,26 @@ export function LastBroadcastTranscript({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {audioSupported && (
+            <button
+              type="button"
+              onClick={() => {
+                if (isPlayingTransmission) {
+                  stopTransmissionPreview();
+                } else {
+                  playTransmissionPreview();
+                }
+              }}
+              aria-pressed={isPlayingTransmission}
+              className={`min-h-[44px] px-3.5 py-2 rounded-[2px] border text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-tuning-phosphor ${
+                isPlayingTransmission
+                  ? 'bg-[#2a1216] border-recording-ink text-recording-ink'
+                  : 'bg-[#170b10] border-bone-muted text-bone-lettering hover:border-tuning-phosphor hover:text-tuning-phosphor'
+              }`}
+            >
+              {isPlayingTransmission ? h.stopTransmissionBtn : h.playTransmissionBtn}
+            </button>
+          )}
           {isDecoded && (
             <button
               type="button"

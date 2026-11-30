@@ -89,13 +89,13 @@ Our baseline vector calibration completed cleanly against NOAA IGRF-14 (Epoch 19
   {
     slug: 'final-log-station-closing',
     title: 'Final Watch Entry: The Receiver Left on Standby',
-    date: '1994-03-12 02:41 UTC',
+    date: '1994-03-12 02:17:04 UTC',
     author: 'J. Whitmore (Last Shift Operator)',
     type: 'ANOMALY_LOG',
-    excerpt: 'Closing entry before decommissioning in March 1994: one last carrier left humming softly for anyone who arrives off-map.',
+    excerpt: 'Closing entry before decommissioning in March 1994: console clock froze at 02:17:04 UTC while one standby carrier stayed warm.',
     content: `Final watch log, Station 07.
 
-Automated telemetry arrives next week. We powered down the heavy recorders tonight, closed the steel shutters, and packed the charts away.
+02:17:04 UTC — Automated telemetry arrives next week. We powered down the heavy recorders tonight, closed the steel shutters, and packed the charts away. The bay wall clock stopped on 02:17:04 just as the relays released.
 
 Before locking the outer door, I left the primary 17.4–19.8 MHz listening receiver warm in standby. If anyone dials into a path that no longer exists, the station still remembers one final broadcast — and keeps the doorway home clearly lit.`,
     relatedArchive: 'anomaly-1992-03',

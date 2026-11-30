@@ -363,6 +363,46 @@ export interface MeridianDictionary {
       complete: string;
       localeSwitched: string;
     };
+    haunted: {
+      chapterProgressLabel: string;
+      watchTimeAnomalyLabel: string;
+      watchTimeValue: string;
+      roomKicker: string;
+      secondNeedleNote: string;
+      wornScaleLabel: string;
+      recorderAnomalyTitle: string;
+      recorderAnomalyBody: string;
+      phantomLegend: string;
+      reflectionAria: string;
+      reflectionToggleShow: string;
+      reflectionToggleHide: string;
+      reflectionGlimpseHint: string;
+      playTransmissionBtn: string;
+      stopTransmissionBtn: string;
+      chapters: {
+        ch1Badge: string;
+        ch1Title: string;
+        ch1Body: string;
+        ch2Badge: string;
+        ch2Title: string;
+        ch2Body: string;
+        ch3Badge: string;
+        ch3Title: string;
+        ch3Quote: string;
+        ch3Note: string;
+        ch4Badge: string;
+        ch4Title: string;
+        ch4Body: string;
+        ch4OpenAnatomyBtn: string;
+        ch5Badge: string;
+        ch5Title: string;
+        ch5Body: string;
+        ch6Badge: string;
+        ch6Title: string;
+        ch6Body: string;
+        ch6SuggestedPrefix: string;
+      };
+    };
   };
   micrositeUi: {
     rdf: {

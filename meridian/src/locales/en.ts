@@ -20,27 +20,28 @@ export const en: MeridianDictionary = {
     mixerMasterEnableBtn: 'ENABLE AUDIO',
     mixerLayerMuted: 'OFF',
     mixerDuckingActive: 'DUCKING SCORE & STATIC FOR OPERATOR VOICE',
-    voiceDeckHeading: 'RECOVERED OPERATOR VOICE LOGS (EXPLICIT PLAY ONLY)',
-    voiceFallbackNotice: 'Original Station 07 EN-GB voice recording · Full synchronized transcript below.',
+    voiceDeckHeading: 'RECOVERED WATCH INTERCEPT LOGS (EXPLICIT PLAY ONLY)',
+    voiceFallbackNotice:
+      'Original MIT/CC0 procedural SSB shortwave intercept & Morse callsign audio · Full night-watch transcript synchronized below.',
     voiceFragments: [
       {
         id: 'watch-01',
         label: 'WATCH 01 · 02:17:04 UTC',
-        durationLabel: '00:15',
+        durationLabel: '00:08',
         transcript:
           'Station 07 night log. 02:17:04 UTC. Breakers are open on racks two and three. Wait... the 18 MHz dial is still holding warmth.',
       },
       {
         id: 'watch-02',
         label: 'WATCH 02 · WORN NOTCH',
-        durationLabel: '00:13',
+        durationLabel: '00:07',
         transcript:
           'I narrowed the 500 Hz crystal filter across the worn notch. Look at the waterfall trace. Something quiet is holding the carrier open from inside the vault.',
       },
       {
         id: 'watch-03',
         label: 'WATCH 03 · DAWN CORRIDOR',
-        durationLabel: '00:13',
+        durationLabel: '00:07',
         transcript:
           'Logbook closing before dawn. Whoever reaches this unindexed lane after shut-down, do not stay in static. The road back to home remains open.',
       },

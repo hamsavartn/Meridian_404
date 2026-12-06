@@ -1,41 +1,36 @@
 import type { Metadata, Viewport } from 'next';
-import {
-  Space_Grotesk,
-  Share_Tech_Mono,
-  Noto_Sans_Tamil,
-  Noto_Sans_Devanagari,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 import { LocaleProvider } from '@/contexts/LocaleContext';
 import { StationAudioProvider } from '@/contexts/StationAudioContext';
 import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import './globals.css';
 
-const spaceGrotesk = Space_Grotesk({
+const spaceGrotesk = localFont({
+  src: './fonts/space-grotesk-latin.woff2',
   variable: '--font-space-grotesk',
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
+  weight: '400 700',
   display: 'swap',
 });
 
-const shareTechMono = Share_Tech_Mono({
+const shareTechMono = localFont({
+  src: './fonts/share-tech-mono-latin.woff2',
   variable: '--font-share-tech-mono',
-  subsets: ['latin'],
-  weight: ['400'],
+  weight: '400',
   display: 'swap',
 });
 
-const notoSansTamil = Noto_Sans_Tamil({
+const notoSansTamil = localFont({
+  src: './fonts/noto-sans-tamil-script.woff2',
   variable: '--font-noto-tamil',
-  subsets: ['tamil'],
-  weight: ['400', '500', '700'],
+  weight: '400 700',
   display: 'swap',
 });
 
-const notoSansDevanagari = Noto_Sans_Devanagari({
+const notoSansDevanagari = localFont({
+  src: './fonts/noto-sans-devanagari-script.woff2',
   variable: '--font-noto-devanagari',
-  subsets: ['devanagari'],
-  weight: ['400', '500', '700'],
+  weight: '400 700',
   display: 'swap',
 });
 

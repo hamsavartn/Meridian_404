@@ -1,5 +1,6 @@
 # MERIDIAN Listening Station 07
 
+> **AI Disclosure:** [`docs/AI_DISCLOSURE.md`](../docs/AI_DISCLOSURE.md) · **License:** [`LICENSE` (MIT)](../LICENSE) · **Assets:** [`docs/ASSET_CREDITS.md`](../docs/ASSET_CREDITS.md)  
 > **haX.baby 404 Hackathon · Transmission #002**  
 > **World:** FILE 04-A — Haunted ("The Last Transmission": `#12090c`, `#f1e6d6`, `#ff5c61`, `#9dff7a`)  
 > **Languages:** Trilingual UI — **English (`EN`)**, **Tamil (`தமிழ்`)**, **Hindi (`हिन्दी`)**
@@ -53,6 +54,6 @@ npx playwright test --reporter=list
 ## Compliance & Disclosures
 
 - **HTTP 404 Containment:** Served via Next.js App Router `src/app/not-found.tsx` and explicit `notFound()` boundaries with `export const dynamicParams = false`; zero soft-404 redirects to `/404`.
-- **Trilingual Support (`EN` / `தமிழ்` / `हिन्दी`):** Full static translations loaded via `LocaleProvider` with Google `Noto Sans Tamil` & `Noto Sans Devanagari` fonts, automatic `<html lang>` synchronization, WAI-ARIA `tablist` navigation, and `aria-live` announcements.
+- **Trilingual Support (`EN` / `தமிழ்` / `हिन्दी`):** Full static translations loaded via `LocaleProvider` with self-hosted SIL OFL 1.1 `Noto Sans Tamil` & `Noto Sans Devanagari` fonts (`next/font/local`), automatic `<html lang>` synchronization, WAI-ARIA `tablist` navigation, and `aria-live` announcements.
 - **Silent by Default (Global Shared Synthesizer):** Single `StationAudioProvider` starts `'disposed'` with zero pre-gesture `AudioContext`, exposes a single global WCAG 2.5.3 `SoundToggleButton` with localized helper text (`"Sound is off until enabled"`) in `SiteNav` and the `404` console header, transitions cleanly between station routes, and mutes immediately without auto-resuming on `document.hidden`.
 - **Scientific Grounding & Disclosures:** See [`../docs/FACT_VERIFICATION_REGISTER.md`](../docs/FACT_VERIFICATION_REGISTER.md), [`../docs/AI_DISCLOSURE.md`](../docs/AI_DISCLOSURE.md), [`../docs/ASSET_CREDITS.md`](../docs/ASSET_CREDITS.md), and [`../docs/QA_REPORT.md`](../docs/QA_REPORT.md).

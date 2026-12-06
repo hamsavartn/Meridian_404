@@ -694,7 +694,7 @@ test.describe('MERIDIAN FILE 04-A Containment, Global Audio, Digital Twin, IGRF-
     // Close mixer & verify Tamil/Hindi transcripts & fallback notice update cleanly
     await page.getByRole('button', { name: /தமிழ்/i }).click();
     await expect(page.getByTestId('voice-transcript-box')).toContainText(/தேய்ந்த காடியில்/);
-    await expect(page.getByTestId('voice-transcript-box')).toContainText(/EN-GB/);
+    await expect(page.getByTestId('voice-transcript-box')).toContainText(/MIT\/CC0/);
     await page.getByRole('button', { name: /^EN/ }).click();
 
     // Navigate Home -> audio stays cleanly muted with zero active voice leaks

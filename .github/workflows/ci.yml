@@ -1,0 +1,62 @@
+name: MERIDIAN CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Unit & Playwright E2E + Visual Suite
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: meridian
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: meridian/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Unit, Physics, DSP & Locale Parity Tests (tests/run-unit.mjs & tests/unit.test.ts)
+        run: npm test
+
+      - name: Production Next.js build
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start production server & run HTTP 200/404 checks + Playwright (tests/meridian.spec.ts & tests/visual.spec.ts)
+        env:
+          CI: 'true'
+          BASE_URL: http://127.0.0.1:3099
+        run: |
+          nohup npx next start -p 3099 > /tmp/next-start.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 40); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3099/)" = "200" ]; then
+              break
+            fi
+            sleep 0.5
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3099/meridian-missing-record)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3099/archive/field-data/sector-404)" = "404"
+          npx playwright test --reporter=list

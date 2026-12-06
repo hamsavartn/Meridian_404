@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {
   BAND_MIN_MHZ,
   BAND_MAX_MHZ,
@@ -245,7 +246,9 @@ function BlenderReceiverAssembly({
 }: RadioReceiver3DProps & {
   boundsRef: React.MutableRefObject<{ center: THREE.Vector3; size: THREE.Vector3 }>;
 }) {
-  const gltf = useGLTF(GLB_PATH);
+  const gltf = useGLTF(GLB_PATH, false, false, (loader) => {
+    loader.setMeshoptDecoder(MeshoptDecoder);
+  });
   const ghostPtrRef = useRef<THREE.Mesh | null>(null);
 
   const telemetry = useMemo(

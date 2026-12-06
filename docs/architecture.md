@@ -3,20 +3,23 @@
 ## 1. Repository Layout
 ```
 Error_404/
-├── .agents/
-│   ├── agents/                 # Specialized Antigravity agent definitions
-│   ├── mcp_config.json         # Workspace MCP servers (no secrets)
-│   └── skills/                 # 26 workspace skills (external + meridian-*)
-├── docs/                       # Engineering, research, audit, and disclosure docs
+├── .github/
+│   └── workflows/
+│       └── ci.yml              # GitHub Actions CI (tsc, lint, unit tests, offline build, curl HTTP 200/404, Playwright)
+├── LICENSE                     # Root MIT License
+├── docs/                       # Engineering, disclosure, license matrix, QA & traceability docs
 └── meridian/                   # Next.js 16 App Router application
-    ├── assets-src/             # Blender scripts (build_receiver.py) & NOAA IGRF parser
-    ├── public/models/          # meridian-receiver-07a.glb (10 solid-state groups)
+    ├── assets-src/             # Blender builder (build_receiver.py), MIT/CC0 audio synth (compose_haunted_audio.py) & NOAA IGRF parser
+    ├── public/
+    │   ├── audio/              # 4 MIT/CC0 OGG audio assets (score + 3 shortwave station telemetry intercepts)
+    │   ├── graphics/           # 6 original Station 07 SVG illustrations
+    │   └── models/             # meridian-receiver-07a.glb (179.77 KB Meshopt compressed; 10 solid-state asm_* groups)
     ├── next.config.ts
     ├── vercel.json
     ├── playwright.config.ts
-    ├── tests/
+    ├── tests/                  # 4 test files (run-unit.mjs, unit.test.ts, meridian.spec.ts, visual.spec.ts)
     └── src/
-        ├── app/                # App Router pages + app/not-found.tsx (HTTP 404)
+        ├── app/                # App Router pages, fonts/ (self-hosted SIL OFL 1.1 WOFF2) & not-found.tsx (HTTP 404)
         ├── components/
         │   ├── archive/        # Client search & filter UI
         │   ├── charts/         # TelemetryChart interactive SVG plot

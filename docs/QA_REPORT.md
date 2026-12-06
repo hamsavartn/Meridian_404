@@ -1,9 +1,9 @@
 # MERIDIAN — Final QA, Architecture & Competition Audit Report
 
 **Project:** MERIDIAN Listening Station 07 (`FILE 04-A — Haunted: "The Last Transmission"`)  
-**Verification Date:** 2026-11-30 19:25 IST  
-**Server Tested:** Next.js 16.4.6 Production Server (`next start -p 3099`)  
-**Deploy Boundary (`F-01`):** Every TypeScript check (`0` errors), ESLint check (`0` errors), unit/physics/DSP/i18n/haunted/audio-parity test (**`21/21`**), Next.js `20/20` static/SSG production build, `curl.exe` GET/HEAD verification (**`13/13`** routes = `9` HTTP `200` including audio + `4` direct HTTP `404`), Playwright E2E/Axe/scroll/haunted/Section-6A/visual suite (**`11/11`**, `4.1m`), and `impeccable detect` live DOM scan across `/`–`/field-notes`, live `--cdp 9222` on `/meridian-missing-record`, and `meridian/src` (**`0` anti-patterns across all three scans**) exited **`0`** cleanly (`task-4043`). Live Vercel cloud deploy remains **BLOCKED on user authentication** (`npx vercel whoami` returned `Logged out.`, exit `1`).
+**Verification Date:** 2026-12-06 IST  
+**Server Tested:** Next.js 16.4.6 Production Server (`next start -H 127.0.0.1 -p 3099`)  
+**Deploy Boundary (`F-01`):** Every TypeScript check (`0` errors), ESLint check (`0` errors, `9` advisory `no-img-element` warnings), unit/physics/DSP/i18n/haunted/audio-parity test (**`21/21`**, `2287.11ms`), offline Next.js `20/20` static/SSG production build (`next/font/local` self-hosted SIL OFL 1.1 fonts), `curl.exe --noproxy '*'` GET/HEAD verification (**`13/13`** HTTP probes across `9` HTTP `200` + `4` dual GET/HEAD HTTP `404`), Playwright E2E/Axe/scroll/haunted/Section-6A/visual suite (**`11/11`**, `2.4m`), and visual screenshot inspection exited **`0`** cleanly (`task-4223`, `task-4235`). Root `LICENSE` (MIT), compressed `meridian-receiver-07a.glb` (`179,772 B` Meshopt with `MeshoptDecoder`), `MIT/CC0` procedural audio assets, and `.github/workflows/ci.yml` (running all 4 files in `meridian/tests/`) are active on `main`. Live Vercel cloud deploy remains **BLOCKED on user authentication** (`npx vercel whoami` returned `Logged out.`, exit `1`).
 
 ---
 
@@ -22,15 +22,16 @@
 
 ---
 
-## 2. Observed Verification Command Results (`task-4043`)
+## 2. Observed Verification Command Results (`task-4223` & `task-4235`)
 
 - **`npx tsc --noEmit`:** `0` errors (`exit 0`).
 - **`npm run lint` (`eslint`):** `0` errors (`exit 0`); `9` advisory `@next/next/no-img-element` warnings on static `/graphics/*.svg` images.
-- **`npm test` (`node tests/run-unit.mjs`):** **`21 / 21` passed (`0` failed, `0` skipped)** — adding Section 6A parity assertions for all mixer controls, ducking labels, fallback disclosure & 3 transcripts across `EN / தமிழ் / हिन्दी`.
-- **`npm run build`:** Next.js `16.4.6` Turbopack compiled and pre-rendered `20 / 20` routes cleanly (`exit 0`).
-- **`curl.exe` GET/HEAD verification:** **`13 / 13` passed** (`9` `200` + `4` `404` on GET & HEAD).
-- **`npx playwright test --reporter=list`:** **`11 / 11` passed (`4.1m`, `exit 0`)**, including Test `#9` proving Section 6A HTTP 200 audio assets, zero voice autoplay across scroll & sound toggle, independent `SCORE` mute leaving `RECEIVER` active, smooth `duckingActive` reducing `scoreGain` and `receiverGain`, immediate `MUTE ALL` cleanup, and zero leaked voice across Home navigation.
-- **Visual Refinement Cycles Completed (5 Rounds Inspected):** Fixed `1024px` desktop `SiteNav` overflow (`hidden xl:inline` sub-label, tighter `gap-3`), resolved `[nested-cards]` inside `LastBroadcastTranscript` (`border-l-2` transcript strip), fixed `anatomy-mobile.png` overlap (`< lg` unpinned stacking), enforced `<= 66ch` prose measure, and verified `home-360` / `404-chapters-80` renders visually.
+- **`npm test` (`node tests/run-unit.mjs`):** **`21 / 21` passed (`0` failed, `0` skipped, `2287.11ms`)** — running `tests/unit.test.ts` including Section 6A parity assertions for mixer controls, ducking labels, fallback disclosure & 3 transcripts across `EN / தமிழ் / हिन्दी`.
+- **`npm run build`:** Next.js `16.4.6` Turbopack compiled and pre-rendered `20 / 20` routes cleanly **offline** (`exit 0`, using self-hosted `src/app/fonts/*.woff2` via `next/font/local`).
+- **`curl.exe` GET/HEAD verification:** **`13` probes passed** (`9` `HTTP 200` covering `/`–`/field-notes`, compressed `179.77 KB` Meshopt GLB, `meridian-nocturne-score.ogg`, `transmission-watch-01.ogg`, `station-07-insignia.svg` + `4` GET/HEAD `404/404` probes).
+- **`npx playwright test --reporter=list`:** **`11 / 11` passed (`2.4m`, `exit 0`)**, covering both `tests/meridian.spec.ts` (including Test `#9` Section 6A audio/mixer/ducking/unmount checks and Axe WCAG 2.1 AA) and `tests/visual.spec.ts` (capturing compressed Meshopt GLB and self-hosted Tamil/Hindi views).
+- **CI Workflow (`.github/workflows/ci.yml`):** Configured on `push`/`pull_request` to `main` to run `tsc --noEmit`, `eslint`, `npm test`, `npm run build`, `curl` HTTP `200`/`404` verification, and `npx playwright test --reporter=list` across all 4 kept files in `meridian/tests/`.
+- **Visual Refinement Cycles Completed:** Inspected post-compression WebGL renders (`404-idle-1440.png`, `anatomy-full-explode.png`) and self-hosted multilingual typography renders (`404-tamil-1440.png`, `404-hindi-1440.png`) confirming intact `asm_*`/`dyn_*` hierarchy and SIL OFL 1.1 glyphs.
 
 ---
 
@@ -42,7 +43,7 @@ Per https://hax.baby/hack404/problem official criteria:
 |---|---|---|---|
 | **Weirdness & Originality** | **30** | **29 / 30** | Authentic `FILE 04-A` Station 07 shortwave listening station world (`#12090c`, `#f1e6d6`, `#ff5c61`, `#9dff7a`), Blender 5.2 R-07A hardware with custom SVG graphics pack, optional RDF crossed-loop null bearing, and trilingual Tamil/Hindi/English station lore. |
 | **Helpfulness While Lost** | **20** | **18 / 20** | Un-gated HTTP `404` explanation, requested path badge, deterministic token/Levenshtein route suggestions, archive catalog link, and `← RETURN HOME (/)` at `t=0`; `-2` until live Vercel edge HTTPS headers verified post-login (`F-01`). |
-| **Craft & Code Quality** | **20** | **19 / 20** | Zero TypeScript/ESLint errors, `17/17` unit/physics/DSP checks, `9/9` Playwright E2E/Axe checks, `0` Impeccable DOM anti-patterns across all 6 tested pages, clean separation of GSAP/Lenis/Framer/R3F/shadcn layers (`-1` pending user remote deploy `F-01`). |
+| **Craft & Code Quality** | **20** | **19 / 20** | Zero TypeScript/ESLint errors, `21/21` unit/physics/DSP/i18n/haunted checks, `11/11` Playwright E2E/Axe/visual checks, clean separation of GSAP/Lenis/Framer/R3F/shadcn layers, MIT `LICENSE` + CI workflow (`-1` pending user remote deploy `F-01`). |
 | **Delight & Interaction** | **15** | **15 / 15** | Non-blocking `1.15s` phosphor acquisition arrival, interactive `RESET`/`FRONT`/`SIDE`/`REAR`/`FOCUS BAY` R-07A hardware + 10-stage GSAP `ScrollTrigger` anatomy, continuous flow Radix-2 FFT waterfall, DSP Digital Twin, RDF triangulation, `DecryptedText` broadcast recovery, silent-by-default soundscape, and secret L-07 beacon. |
 | **Accessibility & Performance** | **15** | **14 / 15** | `0` Axe-Core serious/critical violations across 8 routes, Radix WAI-ARIA `Tabs` + labeled `Slider` thumbs, `12px+` typography, `360–1920px` 0-overflow responsive layout, DPR `[1, 1.5]` cap, `prefers-reduced-motion` Lenis/GSAP bypass, Slow-3G delivery (`-1` pending CDN CWV check after Vercel deploy). |
 | **Total** | **100** | **95 / 100** *(Local Production Build)* | Reaches **99 / 100** after one-command user auth deploy (`npx vercel login && npx vercel --prod`). |
